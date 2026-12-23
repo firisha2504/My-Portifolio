@@ -1,106 +1,260 @@
-.footer {
-  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
-  border-top: 1px solid var(--border);
-  padding: 4rem 0 2rem;
+/* ============================================================
+   COMPACT, PREMIUM PORTFOLIO FOOTER
+   Dark navy / subtle cyan & gold accents / dark & light themes
+   ============================================================ */
+
+.ft-root {
+  background: #070d1a;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 2.75rem 0 1.25rem;
   margin-top: auto;
 }
 
-.footer-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 3rem;
-  margin-bottom: 3rem;
+[data-theme="light"] .ft-root {
+  background: #f8fafc;
+  border-top-color: #e2e8f0;
 }
 
-.footer-section h3 {
-  color: var(--accent);
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
+.ft-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.ft-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: 2rem;
+}
+
+/* Column 1: Brand */
+.ft-brand-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+}
+
+.ft-brand-head strong {
+  display: block;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.ft-brand-head span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--cyan);
   font-weight: 600;
 }
 
-.footer-section p {
+.ft-brand-desc {
+  font-size: 0.85rem;
+  line-height: 1.58;
   color: var(--text-secondary);
-  line-height: 1.6;
+  max-width: 340px;
+  margin: 0 0 1rem;
 }
 
-.footer-section ul {
+.ft-socials {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ft-socials a {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.ft-socials a:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  transform: translateY(-2px);
+}
+
+/* Column Headings */
+.ft-col h3 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.85rem;
+}
+
+/* Column 2: Quick Navigation */
+.ft-nav-grid {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
 }
 
-.footer-section ul li {
-  margin-bottom: 0.8rem;
-}
-
-.footer-section ul li a {
+.ft-nav-grid a {
+  font-size: 0.85rem;
   color: var(--text-secondary);
   text-decoration: none;
-  transition: all 0.3s ease;
-  display: inline-block;
+  transition: color 0.2s ease;
 }
 
-.footer-section ul li a:hover {
-  color: var(--accent);
-  transform: translateX(5px);
+.ft-nav-grid a:hover {
+  color: var(--cyan);
 }
 
-.social-links {
+/* Column 3: Connect */
+.ft-connect-list {
   display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
 
-.social-links a {
-  width: 45px;
-  height: 45px;
-  display: flex;
+.ft-connect-email {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.ft-connect-email:hover {
+  color: var(--cyan);
+}
+
+.ft-connect-cta {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.ft-connect-cta:hover {
+  text-decoration: underline;
+}
+
+.ft-avail {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border);
+  gap: 0.42rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ft-avail.tone-green {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+.ft-avail.tone-cyan {
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  color: var(--cyan);
+}
+
+.ft-avail.tone-muted {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .ft-avail.tone-green {
+  color: #047857;
+}
+
+.ft-avail-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background: currentColor;
+}
+
+/* Compact Bottom Bar */
+.ft-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  transition: all 0.3s ease;
 }
 
-.social-links a:hover {
-  background-color: var(--accent);
-  color: #000;
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+.ft-bottom p {
+  margin: 0;
 }
 
-.footer-bottom {
-  text-align: center;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
+.ft-top-btn {
+  padding: 0.28rem 0.68rem;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.footer-bottom p {
-  margin: 0.5rem 0;
+.ft-top-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
-@media (max-width: 768px) {
-  .footer {
-    padding: 3rem 0 1.5rem;
-  }
-
-  .footer-content {
-    grid-template-columns: 1fr;
+/* Responsive */
+@media (max-width: 900px) {
+  .ft-grid {
+    grid-template-columns: 1fr 1fr;
     gap: 2rem;
-    text-align: center;
   }
 
-  .social-links {
-    justify-content: center;
+  .ft-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .ft-root {
+    padding: 2.25rem 0 1.25rem;
   }
 
-  .footer-section ul li a:hover {
-    transform: translateX(0);
+  .ft-container {
+    padding: 0 16px;
+  }
+
+  .ft-grid {
+    grid-template-columns: 1fr;
+    gap: 1.65rem;
+  }
+
+  .ft-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .ft-top-btn {
+    margin-top: 0.25rem;
   }
 }

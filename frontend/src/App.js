@@ -84,7 +84,7 @@ function AppContent({
         <Route path="/designs" element={<DesignGallery />} />
         <Route path="/recruiter" element={<RecruiterView />} />
         <Route path="/resume" element={<Resume />} />
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/contact" element={<Contact siteSettings={siteSettings} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
