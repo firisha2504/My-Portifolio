@@ -57,7 +57,7 @@ function AppContent({
   return (
     <>
       {!isDashboard && !isAuthPage && <CustomCursor enabled={cursorEnabled} />}
-      {!isDashboard && (
+      {!isDashboard && !isAuthPage && (
         <CommandPalette
           isOpen={paletteOpen}
           onClose={() => setPaletteOpen(false)}
@@ -66,14 +66,16 @@ function AppContent({
           email={siteSettings?.contact_email || 'naniabdi2504@gmail.com'}
         />
       )}
-      <Navbar
-        theme={theme}
-        toggleTheme={toggleTheme}
-        cursorEnabled={cursorEnabled}
-        toggleCursor={toggleCursor}
-        onReplayIntro={onReplayIntro}
-        onOpenPalette={() => setPaletteOpen(true)}
-      />
+      {!isDashboard && !isAuthPage && (
+        <Navbar
+          theme={theme}
+          toggleTheme={toggleTheme}
+          cursorEnabled={cursorEnabled}
+          toggleCursor={toggleCursor}
+          onReplayIntro={onReplayIntro}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
+      )}
       <Routes>
         <Route path="/" element={<Home onDetectPython={setHasPython} siteSettings={siteSettings} />} />
         <Route path="/about" element={<About />} />
@@ -86,11 +88,11 @@ function AppContent({
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard theme={theme} toggleTheme={toggleTheme} /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      {!isDashboard && <Footer siteSettings={siteSettings} />}
-      <ScrollToTop />
+      {!isDashboard && !isAuthPage && <Footer siteSettings={siteSettings} />}
+      {!isDashboard && !isAuthPage && <ScrollToTop />}
       <span data-has-python={hasPython ? '1' : '0'} style={{ display: 'none' }} aria-hidden="true" />
     </>
   );
@@ -142,6 +144,12 @@ function App() {
         if (res.data?.data) setSiteSettings(res.data.data);
       })
       .catch(() => {});
+
+    const onSettingsUpdated = (e) => {
+      if (e.detail) setSiteSettings((prev) => ({ ...prev, ...e.detail }));
+    };
+    window.addEventListener('site-settings-updated', onSettingsUpdated);
+    return () => window.removeEventListener('site-settings-updated', onSettingsUpdated);
   }, []);
 
   const toggleTheme = () => {

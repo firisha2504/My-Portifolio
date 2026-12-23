@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import API from '../utils/api';
 import Modal from './Modal';
 import { DESIGN_CATEGORIES } from '../pages/DesignGallery';
+import { isValidImageOrUrl, resolveOgImageUrl, SITE_ORIGIN } from '../utils/seo';
 
 const inputStyle = {
   width: '100%',
@@ -422,6 +423,8 @@ export const SiteSeoManager = () => {
     stats_technologies: 10,
   });
   const [modal, setModal] = useState({ isOpen: false, type: 'success', title: '', message: '' });
+  const [saving, setSaving] = useState(false);
+  const [ogPreviewError, setOgPreviewError] = useState(false);
 
   useEffect(() => {
     API.get('/content/settings').then((res) => {
@@ -429,15 +432,35 @@ export const SiteSeoManager = () => {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    setOgPreviewError(false);
+  }, [form.seo_og_image]);
+
   const submit = async (e) => {
     e.preventDefault();
+    if (!isValidImageOrUrl(form.seo_og_image)) {
+      setModal({
+        isOpen: true,
+        type: 'error',
+        title: 'Invalid Image URL',
+        message: 'Open Graph Preview Image URL must be a full https:// URL or a root-relative path like /images/firomsa-portfolio-banner.png.',
+      });
+      return;
+    }
+
+    setSaving(true);
     try {
       await API.put('/content/settings', form);
-      setModal({ isOpen: true, type: 'success', title: 'Saved', message: 'Site settings, availability, and SEO metadata updated.' });
+      window.dispatchEvent(new CustomEvent('site-settings-updated', { detail: form }));
+      setModal({ isOpen: true, type: 'success', title: 'Saved', message: 'Site settings, availability, and Open Graph metadata updated.' });
     } catch (err) {
-      setModal({ isOpen: true, type: 'error', title: 'Error', message: err.response?.data?.message || 'Failed to save settings.' });
+      setModal({ isOpen: true, type: 'error', title: 'Error', message: err.response?.data?.message || 'Failed to save settings. Previous saved values remain unchanged.' });
+    } finally {
+      setSaving(false);
     }
   };
+
+  const resolvedPreview = resolveOgImageUrl(form.seo_og_image);
 
   return (
     <div>
@@ -460,13 +483,373 @@ export const SiteSeoManager = () => {
         <input style={inputStyle} placeholder="GitHub Profile URL (leave blank to hide)" value={form.social_github || ''} onChange={(e) => setForm({ ...form, social_github: e.target.value })} />
         <input style={inputStyle} placeholder="LinkedIn Profile URL (leave blank to hide)" value={form.social_linkedin || ''} onChange={(e) => setForm({ ...form, social_linkedin: e.target.value })} />
         <input style={inputStyle} placeholder="Twitter / X Profile URL (leave blank to hide)" value={form.social_twitter || ''} onChange={(e) => setForm({ ...form, social_twitter: e.target.value })} />
-        <label style={{ fontWeight: 600, marginTop: '0.5rem' }}>Default SEO Metadata</label>
+        <label style={{ fontWeight: 600, marginTop: '0.5rem' }}>Default SEO &amp; Social Banner Metadata</label>
         <input style={inputStyle} placeholder="SEO Title" value={form.seo_title || ''} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} />
         <textarea style={inputStyle} rows="2" placeholder="SEO Meta Description" value={form.seo_description || ''} onChange={(e) => setForm({ ...form, seo_description: e.target.value })} />
-        <input style={inputStyle} placeholder="Open Graph Preview Image URL" value={form.seo_og_image || ''} onChange={(e) => setForm({ ...form, seo_og_image: e.target.value })} />
-        <button type="submit" className="btn-primary">Save Settings</button>
+        <input
+          style={inputStyle}
+          placeholder={`Open Graph Preview Image URL (e.g., ${SITE_ORIGIN}/images/firomsa-portfolio-banner.png)`}
+          value={form.seo_og_image || ''}
+          onChange={(e) => setForm({ ...form, seo_og_image: e.target.value })}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <small className="adm-muted" style={{ fontSize: '0.78rem' }}>
+            Place your banner at <code>frontend/public/images/firomsa-portfolio-banner.png</code>. Note: LinkedIn, Facebook &amp; Telegram cache link previews and may take time to refresh after updates.
+          </small>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ fontSize: '0.76rem', padding: '0.35rem 0.7rem' }}
+            onClick={() => setForm({ ...form, seo_og_image: `${SITE_ORIGIN}/images/firomsa-portfolio-banner.png` })}
+          >
+            Use Banner Path
+          </button>
+        </div>
+
+        {/* Live Social Share Banner Preview */}
+        <div style={{ marginTop: '0.5rem', padding: '0.85rem', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+            Open Graph Preview ({resolvedPreview})
+          </div>
+          {!ogPreviewError ? (
+            <img
+              src={resolvedPreview}
+              alt="Open Graph banner preview"
+              onError={() => setOgPreviewError(true)}
+              style={{ width: '100%', maxWidth: 520, aspectRatio: '1200 / 630', objectFit: 'cover', borderRadius: 8, display: 'block', border: '1px solid var(--border)' }}
+            />
+          ) : (
+            <div style={{ padding: '1rem', borderRadius: 8, border: '1px dashed rgba(239,68,68,0.45)', color: '#fca5a5', fontSize: '0.82rem' }}>
+              Image could not be loaded yet from this URL. If using <code>/images/firomsa-portfolio-banner.png</code>, make sure the file exists in <code>frontend/public/images/</code> and is deployed.
+            </div>
+          )}
+        </div>
+
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {saving ? 'Saving...' : 'Save Settings'}
+        </button>
       </form>
       <Modal isOpen={modal.isOpen} onClose={() => setModal({ ...modal, isOpen: false })} type={modal.type} title={modal.title} message={modal.message} />
+    </div>
+  );
+};
+
+/* ==================== FEATURED PROJECTS SPOTLIGHT MANAGER ==================== */
+export const FeaturedProjectsPanel = () => {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState(null);
+  const [msg, setMsg] = useState('');
+
+  const load = async () => {
+    try {
+      const { data } = await API.get('/projects?all=1&limit=50');
+      setProjects(data.data || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const setFeatured = async (proj, makeFeatured) => {
+    setSavingId(proj.id);
+    setMsg('');
+    try {
+      const fd = new FormData();
+      fd.append('title', proj.title || '');
+      fd.append('description', proj.description || '');
+      fd.append('tech_stack', proj.tech_stack || '');
+      fd.append('github_link', proj.github_link || '');
+      fd.append('live_link', proj.live_link || '');
+      fd.append('image_url', proj.image_url || '');
+      fd.append('slug', proj.slug || '');
+      fd.append('is_featured', String(makeFeatured));
+      fd.append('published', String(proj.published === undefined ? true : Boolean(proj.published)));
+      fd.append('role', proj.role || '');
+      fd.append('problem', proj.problem || '');
+      fd.append('solution', proj.solution || '');
+      fd.append('features', proj.features || '');
+      fd.append('architecture', proj.architecture || '');
+      fd.append('challenges', proj.challenges || '');
+      fd.append('screenshots', proj.screenshots || '');
+      fd.append('seo_title', proj.seo_title || '');
+      fd.append('seo_description', proj.seo_description || '');
+
+      await API.put(`/projects/${proj.id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setMsg(makeFeatured ? `"${proj.title}" is now the Featured Project.` : 'Removed featured status.');
+      await load();
+    } catch (_) {
+      setMsg('Failed to update featured status.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  return (
+    <div>
+      <div className="dashboard-header">
+        <h1>Featured Projects</h1>
+        <p>Select which project takes the full-width Spotlight showcase on your portfolio homepage and /projects page.</p>
+      </div>
+
+      {msg && <div className="adm-inline-banner">{msg}</div>}
+
+      {loading ? (
+        <p className="adm-muted">Loading projects...</p>
+      ) : projects.length === 0 ? (
+        <p className="adm-muted">No projects created yet.</p>
+      ) : (
+        <div className="adm-list">
+          {projects.map((p) => {
+            const featured = Boolean(p.is_featured);
+            return (
+              <div key={p.id} style={cardStyle}>
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                  {p.image_url && (
+                    <img src={p.image_url} alt={p.title} style={{ width: 72, height: 48, objectFit: 'cover', borderRadius: 8 }} />
+                  )}
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <strong>{p.title}</strong>
+                      {featured && <span className="adm-badge adm-badge-cyan">Featured</span>}
+                      <span className={`adm-badge ${p.published === 0 ? 'adm-badge-muted' : 'adm-badge-green'}`}>
+                        {p.published === 0 ? 'Draft' : 'Published'}
+                      </span>
+                    </div>
+                    <div className="adm-muted" style={{ fontSize: '0.8rem', marginTop: 2 }}>{p.tech_stack || 'No technologies listed'}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={featured ? 'btn-secondary' : 'btn-primary'}
+                  disabled={savingId === p.id}
+                  onClick={() => setFeatured(p, !featured)}
+                  style={{ whiteSpace: 'nowrap', fontSize: '0.82rem', padding: '0.5rem 0.95rem' }}
+                >
+                  {savingId === p.id ? 'Saving...' : featured ? 'Unfeature' : 'Set as Featured'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ==================== RESUME / CV MANAGER ==================== */
+export const ResumeManagerPanel = () => {
+  const [profile, setProfile] = useState({ name: '', title: '', bio: '', resume_link: '' });
+  const [meta, setMeta] = useState({ exists: false, sizeBytes: null, updated_at: null });
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState({ type: '', text: '' });
+
+  const load = async () => {
+    const [p, m] = await Promise.allSettled([API.get('/profile'), API.get('/profile/resume-meta')]);
+    if (p.status === 'fulfilled' && p.value.data?.data) {
+      const d = p.value.data.data;
+      setProfile({ name: d.name || '', title: d.title || '', bio: d.bio || '', resume_link: d.resume_link || '' });
+    }
+    if (m.status === 'fulfilled' && m.value.data?.data) setMeta(m.value.data.data);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleFile = (e) => {
+    const f = e.target.files?.[0];
+    setNotice({ type: '', text: '' });
+    if (!f) return;
+    if (f.type !== 'application/pdf') {
+      setNotice({ type: 'error', text: 'Only PDF documents are allowed.' });
+      return;
+    }
+    if (f.size > 10 * 1024 * 1024) {
+      setNotice({ type: 'error', text: 'PDF file must be 10 MB or smaller.' });
+      return;
+    }
+    setFile(f);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setNotice({ type: '', text: '' });
+    try {
+      const fd = new FormData();
+      fd.append('name', profile.name || 'Firomsa Abdi');
+      fd.append('title', profile.title || 'Full Stack Developer');
+      fd.append('bio', profile.bio || '');
+      fd.append('resume_link', profile.resume_link || '');
+      if (file) fd.append('resume_file', file);
+
+      await API.put('/profile', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setFile(null);
+      setNotice({ type: 'success', text: 'Resume published successfully.' });
+      load();
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.message || 'Failed to update resume.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resumeUrl = meta.resume_link || profile.resume_link || '';
+  const sizeLabel = meta.sizeBytes ? `${(meta.sizeBytes / 1024).toFixed(1)} KB` : 'External / Remote';
+
+  return (
+    <div>
+      <div className="dashboard-header">
+        <h1>Resume / CV Manager</h1>
+        <p>Upload, replace, preview, and publish your official PDF resume shown on the public /resume page.</p>
+      </div>
+
+      {notice.text && (
+        <div className={`adm-inline-banner ${notice.type === 'error' ? 'is-error' : ''}`}>{notice.text}</div>
+      )}
+
+      <form onSubmit={handleSave} className="form" style={{ marginBottom: '1.75rem' }}>
+        <label style={{ fontWeight: 600 }}>Upload PDF Resume (max 10 MB)</label>
+        <input type="file" accept=".pdf,application/pdf" onChange={handleFile} />
+        {file && <div className="adm-muted" style={{ fontSize: '0.82rem' }}>Selected: {file.name}</div>}
+        <label style={{ fontWeight: 600, marginTop: '0.5rem' }}>Or External PDF Link</label>
+        <input
+          style={inputStyle}
+          type="text"
+          placeholder="https://..."
+          value={profile.resume_link}
+          onChange={(e) => setProfile({ ...profile, resume_link: e.target.value })}
+        />
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button type="submit" className="btn-primary" disabled={loading}>
+            {loading ? 'Publishing...' : 'Publish Resume'}
+          </button>
+          {resumeUrl && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setProfile({ ...profile, resume_link: '' })}
+            >
+              Clear Link (click Publish to save)
+            </button>
+          )}
+        </div>
+      </form>
+
+      {resumeUrl ? (
+        <div className="recent-section">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div>
+              <h2 style={{ margin: 0 }}>Published Document Preview</h2>
+              <span className="adm-muted" style={{ fontSize: '0.8rem' }}>
+                Size: {sizeLabel}{meta.updated_at ? ` · Updated ${new Date(meta.updated_at).toLocaleDateString()}` : ''}
+              </span>
+            </div>
+            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{ textDecoration: 'none', padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}>
+              Open PDF ↗
+            </a>
+          </div>
+          <iframe
+            src={resumeUrl}
+            title="Admin Resume PDF Preview"
+            style={{ width: '100%', height: 480, borderRadius: 10, border: '1px solid var(--border)', background: '#fff' }}
+          />
+        </div>
+      ) : (
+        <p className="adm-muted">No resume PDF is currently published.</p>
+      )}
+    </div>
+  );
+};
+
+/* ==================== AVAILABILITY STATUS PANEL ==================== */
+export const AvailabilityPanel = () => {
+  const [settings, setSettings] = useState(null);
+  const [status, setStatus] = useState('open_opportunities');
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    API.get('/content/settings').then((res) => {
+      const d = res.data?.data || {};
+      setSettings(d);
+      setStatus(d.availability_status || 'open_opportunities');
+      setNote(d.availability_note || '');
+    }).catch(() => {});
+  }, []);
+
+  const options = [
+    { value: 'available_freelance', label: 'Available for Freelance', desc: 'Displays green badge on Hero and Recruiter Brief.' },
+    { value: 'open_opportunities', label: 'Open to Opportunities', desc: 'Displays cyan badge inviting roles and collaborations.' },
+    { value: 'unavailable', label: 'Currently Unavailable', desc: 'Displays muted status while keeping your contact form open.' },
+  ];
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setMsg('');
+    try {
+      await API.put('/content/settings', { ...(settings || {}), availability_status: status, availability_note: note });
+      setMsg('Availability status updated live.');
+    } catch (_) {
+      setMsg('Failed to update availability status.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="dashboard-header">
+        <h1>Availability Status</h1>
+        <p>Update the live availability indicator shown to clients and recruiters across your portfolio.</p>
+      </div>
+
+      {msg && <div className="adm-inline-banner">{msg}</div>}
+
+      <form onSubmit={save} className="form">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+          {options.map((opt) => (
+            <label
+              key={opt.value}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.75rem',
+                padding: '1rem',
+                borderRadius: 12,
+                cursor: 'pointer',
+                border: status === opt.value ? '1px solid var(--cyan)' : '1px solid var(--border)',
+                background: status === opt.value ? 'rgba(0, 229, 255, 0.08)' : 'var(--bg-secondary)',
+              }}
+            >
+              <input
+                type="radio"
+                name="availability"
+                checked={status === opt.value}
+                onChange={() => setStatus(opt.value)}
+                style={{ width: 'auto', marginTop: 4 }}
+              />
+              <div>
+                <strong style={{ display: 'block' }}>{opt.label}</strong>
+                <span className="adm-muted" style={{ fontSize: '0.82rem' }}>{opt.desc}</span>
+              </div>
+            </label>
+          ))}
+        </div>
+
+        <input
+          style={inputStyle}
+          placeholder="Optional note (e.g., Booking projects for Q1 2027)"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {saving ? 'Saving...' : 'Update Availability'}
+        </button>
+      </form>
     </div>
   );
 };

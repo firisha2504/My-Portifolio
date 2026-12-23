@@ -127,8 +127,9 @@ exports.forgotPassword = async (req, res, next) => {
     
     const [users] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
     
+    // Generic response to avoid revealing whether an account exists
     if (users.length === 0) {
-      return res.status(404).json({ success: false, message: 'No account found with that email address.' });
+      return res.json({ success: true, message: 'If an account matches that email, a password reset link has been sent.' });
     }
 
     const user = users[0];

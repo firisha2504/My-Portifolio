@@ -15,11 +15,17 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Only clear token on 401 if it's an authentication endpoint
-    if (error.response?.status === 401 && error.config.url.includes('/auth/')) {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    const isDashboard = typeof window !== 'undefined' && window.location.pathname.startsWith('/dashboard');
+
+    // Clear expired/invalid token and redirect to login on auth failures or protected dashboard 401s
+    if (status === 401 && (url.includes('/auth/') || isDashboard) && !url.includes('/auth/login')) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login?expired=1';
+      }
     }
     return Promise.reject(error);
   }

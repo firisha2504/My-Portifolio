@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import API from '../utils/api';
 import Modal from '../components/Modal';
+import FSLogo from '../components/FSLogo';
 import {
   AnalyticsPanel,
   DesignsManager,
@@ -9,253 +10,386 @@ import {
   TimelineManager,
   TestimonialsManager,
   SiteSeoManager,
+  FeaturedProjectsPanel,
+  ResumeManagerPanel,
+  AvailabilityPanel,
 } from '../components/AdminContentManagers';
 import './Dashboard.css';
 
-const Dashboard = () => {
+const PAGE_TITLES = {
+  '/dashboard': 'Dashboard Overview',
+  '/dashboard/analytics': 'Analytics',
+  '/dashboard/projects': 'Projects',
+  '/dashboard/featured': 'Featured Projects',
+  '/dashboard/designs': 'Graphic Design Gallery',
+  '/dashboard/skills': 'Technologies',
+  '/dashboard/resume': 'Resume / CV',
+  '/dashboard/timeline': 'Experience & Education',
+  '/dashboard/services': 'Services',
+  '/dashboard/testimonials': 'Testimonials',
+  '/dashboard/availability': 'Availability',
+  '/dashboard/contacts': 'Contact Messages',
+  '/dashboard/profile': 'Profile',
+  '/dashboard/site-seo': 'Site & SEO',
+  '/dashboard/settings': 'Settings',
+};
+
+const Dashboard = ({ theme, toggleTheme }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || '{}');
+    } catch (_) {
+      return {};
+    }
+  })();
+
+  useEffect(() => {
+    API.get('/contacts')
+      .then((res) => {
+        const list = res.data?.data || [];
+        setUnreadCount(list.filter((m) => !m.is_read).length);
+      })
+      .catch(() => {});
+  }, [location.pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
-  const isActive = (path) => {
-    return location.pathname === path || location.pathname.startsWith(path + '/');
-  };
+  const isExactOrSub = (path) =>
+    path === '/dashboard'
+      ? location.pathname === '/dashboard'
+      : location.pathname === path || location.pathname.startsWith(path + '/');
+
+  const closeMobile = () => setSidebarOpen(false);
+  const currentTitle = PAGE_TITLES[location.pathname] || 'Dashboard';
 
   return (
-    <div className="dashboard">
-      <div className="dashboard-sidebar">
-        <h2>Admin Panel</h2>
-        <nav>
-          <Link to="/" className="back-to-home-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-              <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
-            Back to Home
-          </Link>
-          <div className="nav-divider"></div>
-          <Link to="/dashboard" className={isActive('/dashboard') && location.pathname === '/dashboard' ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="7" height="7"/>
-              <rect x="14" y="3" width="7" height="7"/>
-              <rect x="14" y="14" width="7" height="7"/>
-              <rect x="3" y="14" width="7" height="7"/>
-            </svg>
+    <div className="dashboard adm-shell">
+      {sidebarOpen && <div className="adm-sidebar-backdrop" onClick={closeMobile} aria-hidden="true" />}
+
+      <aside className={`dashboard-sidebar adm-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
+        <div className="adm-sidebar-brand">
+          <FSLogo size={32} />
+          <div>
+            <strong>Firomsa<span style={{ color: 'var(--cyan)' }}>.dev</span></strong>
+            <small>Admin Console</small>
+          </div>
+        </div>
+
+        <nav className="adm-nav" aria-label="Admin navigation">
+          <div className="adm-nav-group">Workspace</div>
+          <Link to="/dashboard" onClick={closeMobile} className={isExactOrSub('/dashboard') ? 'active' : ''}>
             Overview
           </Link>
-          <Link to="/dashboard/profile" className={isActive('/dashboard/profile') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            Profile
-          </Link>
-          <Link to="/dashboard/projects" className={isActive('/dashboard/projects') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-            </svg>
-            Projects
-          </Link>
-          <Link to="/dashboard/skills" className={isActive('/dashboard/skills') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-            </svg>
-            Skills
-          </Link>
-          <Link to="/dashboard/contacts" className={isActive('/dashboard/contacts') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-              <polyline points="22,6 12,13 2,6"/>
-            </svg>
-            Messages
-          </Link>
-          <Link to="/dashboard/designs" className={isActive('/dashboard/designs') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-            Design Gallery
-          </Link>
-          <Link to="/dashboard/services" className={isActive('/dashboard/services') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-            Services
-          </Link>
-          <Link to="/dashboard/timeline" className={isActive('/dashboard/timeline') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="9"/>
-              <polyline points="12 7 12 12 15 15"/>
-            </svg>
-            Timeline
-          </Link>
-          <Link to="/dashboard/testimonials" className={isActive('/dashboard/testimonials') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-            Testimonials
-          </Link>
-          <Link to="/dashboard/analytics" className={isActive('/dashboard/analytics') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="20" x2="18" y2="10"/>
-              <line x1="12" y1="20" x2="12" y2="4"/>
-              <line x1="6" y1="20" x2="6" y2="14"/>
-            </svg>
+          <Link to="/dashboard/analytics" onClick={closeMobile} className={isExactOrSub('/dashboard/analytics') ? 'active' : ''}>
             Analytics
           </Link>
-          <Link to="/dashboard/site-seo" className={isActive('/dashboard/site-seo') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="2" y1="12" x2="22" y2="12"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
+
+          <div className="adm-nav-group">Portfolio</div>
+          <Link to="/dashboard/projects" onClick={closeMobile} className={isExactOrSub('/dashboard/projects') ? 'active' : ''}>
+            Projects
+          </Link>
+          <Link to="/dashboard/featured" onClick={closeMobile} className={isExactOrSub('/dashboard/featured') ? 'active' : ''}>
+            Featured Projects
+          </Link>
+          <Link to="/dashboard/designs" onClick={closeMobile} className={isExactOrSub('/dashboard/designs') ? 'active' : ''}>
+            Graphic Design Gallery
+          </Link>
+          <Link to="/dashboard/skills" onClick={closeMobile} className={isExactOrSub('/dashboard/skills') ? 'active' : ''}>
+            Technologies
+          </Link>
+
+          <div className="adm-nav-group">Profile &amp; Brand</div>
+          <Link to="/dashboard/resume" onClick={closeMobile} className={isExactOrSub('/dashboard/resume') ? 'active' : ''}>
+            Resume / CV
+          </Link>
+          <Link to="/dashboard/timeline" onClick={closeMobile} className={isExactOrSub('/dashboard/timeline') ? 'active' : ''}>
+            Experience &amp; Education
+          </Link>
+          <Link to="/dashboard/services" onClick={closeMobile} className={isExactOrSub('/dashboard/services') ? 'active' : ''}>
+            Services
+          </Link>
+          <Link to="/dashboard/testimonials" onClick={closeMobile} className={isExactOrSub('/dashboard/testimonials') ? 'active' : ''}>
+            Testimonials
+          </Link>
+          <Link to="/dashboard/availability" onClick={closeMobile} className={isExactOrSub('/dashboard/availability') ? 'active' : ''}>
+            Availability
+          </Link>
+
+          <div className="adm-nav-group">Inbox &amp; System</div>
+          <Link to="/dashboard/contacts" onClick={closeMobile} className={isExactOrSub('/dashboard/contacts') ? 'active' : ''}>
+            <span>Contact Messages</span>
+            {unreadCount > 0 && <span className="adm-unread-pill">{unreadCount}</span>}
+          </Link>
+          <Link to="/dashboard/profile" onClick={closeMobile} className={isExactOrSub('/dashboard/profile') ? 'active' : ''}>
+            Profile Info
+          </Link>
+          <Link to="/dashboard/site-seo" onClick={closeMobile} className={isExactOrSub('/dashboard/site-seo') ? 'active' : ''}>
             Site &amp; SEO
           </Link>
-          <Link to="/dashboard/settings" className={isActive('/dashboard/settings') ? 'active' : ''}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"/>
-            </svg>
+          <Link to="/dashboard/settings" onClick={closeMobile} className={isExactOrSub('/dashboard/settings') ? 'active' : ''}>
             Settings
           </Link>
         </nav>
-        <div className="sidebar-footer">
-          <button onClick={handleLogout} className="btn-logout">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{display: 'inline', marginRight: '8px'}}>
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+
+        <div className="sidebar-footer adm-sidebar-footer">
+          <Link to="/" className="adm-view-site-link">
+            ↗ View Public Site
+          </Link>
+          <button type="button" onClick={handleLogout} className="btn-logout">
             Logout
           </button>
         </div>
-      </div>
-      <div className="dashboard-content">
-        <Routes>
-          <Route path="/" element={<DashboardOverview />} />
-          <Route path="/profile" element={<ProfileManager />} />
-          <Route path="/projects" element={<ProjectsManager />} />
-          <Route path="/skills" element={<SkillsManager />} />
-          <Route path="/contacts" element={<ContactsManager />} />
-          <Route path="/designs" element={<DesignsManager />} />
-          <Route path="/services" element={<ServicesManager />} />
-          <Route path="/timeline" element={<TimelineManager />} />
-          <Route path="/testimonials" element={<TestimonialsManager />} />
-          <Route path="/analytics" element={<AnalyticsPanel />} />
-          <Route path="/site-seo" element={<SiteSeoManager />} />
-          <Route path="/settings" element={<AdminSettings />} />
-        </Routes>
+      </aside>
+
+      <div className="dashboard-content adm-main">
+        {/* Sticky Admin Top Bar */}
+        <header className="adm-topbar">
+          <div className="adm-topbar-left">
+            <button
+              type="button"
+              className="adm-menu-toggle"
+              onClick={() => setSidebarOpen((o) => !o)}
+              aria-label="Toggle admin sidebar"
+            >
+              ☰
+            </button>
+            <div>
+              <div className="adm-breadcrumb">
+                <Link to="/dashboard">Dashboard</Link>
+                {location.pathname !== '/dashboard' && (
+                  <>
+                    <span>/</span>
+                    <span>{currentTitle}</span>
+                  </>
+                )}
+              </div>
+              <div className="adm-topbar-title">{currentTitle}</div>
+            </div>
+          </div>
+
+          <div className="adm-topbar-right">
+            <Link to="/dashboard/contacts" className="adm-top-icon-btn" title="Contact Messages">
+              <span>✉</span>
+              {unreadCount > 0 && <span className="adm-top-dot">{unreadCount}</span>}
+            </Link>
+
+            {toggleTheme && (
+              <button
+                type="button"
+                className="adm-top-icon-btn"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                title="Toggle color theme"
+              >
+                {theme === 'light' ? '🌙' : '☀️'}
+              </button>
+            )}
+
+            <div className="adm-account-chip">
+              <span className="adm-avatar-circle">{(user.username || 'A')[0].toUpperCase()}</span>
+              <div className="adm-account-meta">
+                <strong>{user.username || 'admin'}</strong>
+                <small>{user.role || 'admin'}</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="adm-body">
+          <Routes>
+            <Route path="/" element={<DashboardOverview />} />
+            <Route path="/profile" element={<ProfileManager />} />
+            <Route path="/projects" element={<ProjectsManager />} />
+            <Route path="/featured" element={<FeaturedProjectsPanel />} />
+            <Route path="/skills" element={<SkillsManager />} />
+            <Route path="/contacts" element={<ContactsManager />} />
+            <Route path="/designs" element={<DesignsManager />} />
+            <Route path="/resume" element={<ResumeManagerPanel />} />
+            <Route path="/services" element={<ServicesManager />} />
+            <Route path="/timeline" element={<TimelineManager />} />
+            <Route path="/testimonials" element={<TestimonialsManager />} />
+            <Route path="/availability" element={<AvailabilityPanel />} />
+            <Route path="/analytics" element={<AnalyticsPanel />} />
+            <Route path="/site-seo" element={<SiteSeoManager />} />
+            <Route path="/settings" element={<AdminSettings />} />
+          </Routes>
+        </div>
       </div>
     </div>
   );
 };
 
 const DashboardOverview = () => {
-  const [stats, setStats] = useState({
-    projects: 0,
-    contacts: 0,
-    views: 0
+  const [data, setData] = useState({
+    totalProjects: 0,
+    publishedProjects: 0,
+    featuredProjects: 0,
+    designItems: 0,
+    resumeDownloads: 0,
+    totalMessages: 0,
+    unreadMessages: 0,
+    recentProjects: [],
+    recentMessages: [],
   });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchStats();
+    const load = async () => {
+      try {
+        const [projRes, msgRes, designRes, analyticsRes] = await Promise.allSettled([
+          API.get('/projects?all=1&limit=50'),
+          API.get('/contacts'),
+          API.get('/content/designs/all'),
+          API.get('/analytics/summary'),
+        ]);
+
+        const projects = projRes.status === 'fulfilled' ? (projRes.value.data?.data || []) : [];
+        const messages = msgRes.status === 'fulfilled' ? (msgRes.value.data?.data || []) : [];
+        const designs = designRes.status === 'fulfilled' ? (designRes.value.data?.data || []) : [];
+        const resumeDownloads = analyticsRes.status === 'fulfilled'
+          ? (analyticsRes.value.data?.data?.totals?.resume_download || 0)
+          : 0;
+
+        setData({
+          totalProjects: projects.length,
+          publishedProjects: projects.filter((p) => p.published !== 0 && p.published !== false).length,
+          featuredProjects: projects.filter((p) => Boolean(p.is_featured)).length,
+          designItems: designs.length,
+          resumeDownloads,
+          totalMessages: messages.length,
+          unreadMessages: messages.filter((m) => !m.is_read).length,
+          recentProjects: projects.slice(0, 5),
+          recentMessages: messages.slice(0, 5),
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
   }, []);
 
-  const fetchStats = async () => {
-    try {
-      const [projectsRes, contactsRes, analyticsRes] = await Promise.allSettled([
-        API.get('/projects?all=1&limit=50'),
-        API.get('/contacts'),
-        API.get('/analytics/summary'),
-      ]);
-
-      const projTotal = projectsRes.status === 'fulfilled'
-        ? (projectsRes.value.data.pagination?.total || projectsRes.value.data.data.length)
-        : 0;
-      const contactsTotal = contactsRes.status === 'fulfilled'
-        ? contactsRes.value.data.data.length
-        : 0;
-      const realViews = analyticsRes.status === 'fulfilled'
-        ? (analyticsRes.value.data?.data?.totals?.project_view || 0)
-        : 0;
-
-      setStats({
-        projects: projTotal,
-        contacts: contactsTotal,
-        views: realViews,
-      });
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
-  };
+  const metrics = [
+    { label: 'Total Projects', value: data.totalProjects, sub: `${data.publishedProjects} published` },
+    { label: 'Featured', value: data.featuredProjects, sub: 'Spotlight banner' },
+    { label: 'Design Items', value: data.designItems, sub: 'Gallery entries' },
+    { label: 'Resume Downloads', value: data.resumeDownloads, sub: 'Tracked PDF clicks' },
+    { label: 'Contact Messages', value: data.totalMessages, sub: `${data.unreadMessages} unread` },
+  ];
 
   return (
     <div>
       <div className="dashboard-header">
-        <h1>Dashboard Overview</h1>
-        <p>Welcome back! Here's what's happening with your portfolio.</p>
+        <h1>Portfolio Overview</h1>
+        <p>Live counts directly from your database—no placeholder or simulated statistics.</p>
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-card-header">
-            <div className="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-              </svg>
-            </div>
+      {loading ? (
+        <p className="adm-muted">Loading overview...</p>
+      ) : (
+        <>
+          <div className="adm-metrics-row">
+            {metrics.map((m) => (
+              <div key={m.label} className="adm-metric-card">
+                <span className="adm-metric-label">{m.label}</span>
+                <strong className="adm-metric-value">{m.value}</strong>
+                <small className="adm-metric-sub">{m.sub}</small>
+              </div>
+            ))}
           </div>
-          <div className="stat-value">{stats.projects}</div>
-          <div className="stat-label">Total Projects</div>
-        </div>
 
-        <div className="stat-card">
-          <div className="stat-card-header">
-            <div className="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-            </div>
+          <div className="adm-overview-grid">
+            {/* Project Publishing Status */}
+            <section className="adm-card">
+              <div className="adm-card-head">
+                <h2>Project Publishing Status</h2>
+                <Link to="/dashboard/projects">Manage →</Link>
+              </div>
+              {data.recentProjects.length === 0 ? (
+                <p className="adm-muted">No projects added yet.</p>
+              ) : (
+                <div className="adm-table-wrap">
+                  <table className="adm-table">
+                    <thead>
+                      <tr>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Spotlight</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.recentProjects.map((p) => (
+                        <tr key={p.id}>
+                          <td><strong>{p.title}</strong></td>
+                          <td>
+                            <span className={`adm-badge ${p.published === 0 ? 'adm-badge-muted' : 'adm-badge-green'}`}>
+                              {p.published === 0 ? 'Draft' : 'Published'}
+                            </span>
+                          </td>
+                          <td>
+                            {p.is_featured ? (
+                              <span className="adm-badge adm-badge-cyan">Featured</span>
+                            ) : (
+                              <span className="adm-muted">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {/* Latest Contact Messages */}
+            <section className="adm-card">
+              <div className="adm-card-head">
+                <h2>Latest Contact Messages</h2>
+                <Link to="/dashboard/contacts">Open Inbox →</Link>
+              </div>
+              {data.recentMessages.length === 0 ? (
+                <p className="adm-muted">No messages yet.</p>
+              ) : (
+                <div className="adm-inbox-preview">
+                  {data.recentMessages.map((msg) => (
+                    <div key={msg.id} className="adm-inbox-row">
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                          <strong>{msg.name}</strong>
+                          {!msg.is_read && <span className="adm-badge adm-badge-cyan">New</span>}
+                        </div>
+                        <small className="adm-muted">{msg.subject || msg.message?.slice(0, 56)}</small>
+                      </div>
+                      <span className="adm-muted" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
+                        {msg.created_at ? new Date(msg.created_at).toLocaleDateString() : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
-          <div className="stat-value">{stats.contacts}</div>
-          <div className="stat-label">Contact Messages</div>
-        </div>
 
-        <div className="stat-card">
-          <div className="stat-card-header">
-            <div className="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
+          <section className="adm-card" style={{ marginTop: '1.25rem' }}>
+            <h2 style={{ margin: '0 0 0.9rem', fontSize: '1rem' }}>Quick Actions</h2>
+            <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <Link to="/dashboard/projects" className="btn-primary adm-qa-btn">+ Manage Projects</Link>
+              <Link to="/dashboard/designs" className="btn-secondary adm-qa-btn">+ Upload Artwork</Link>
+              <Link to="/dashboard/resume" className="btn-secondary adm-qa-btn">Update Resume PDF</Link>
+              <Link to="/dashboard/availability" className="btn-secondary adm-qa-btn">Change Availability</Link>
+              <Link to="/dashboard/testimonials" className="btn-secondary adm-qa-btn">Publish Testimonial</Link>
             </div>
-          </div>
-          <div className="stat-value">{stats.views}</div>
-          <div className="stat-label">Project Views (Real)</div>
-        </div>
-      </div>
-
-      <div className="recent-section">
-        <h2>Quick Actions</h2>
-        <div style={{display: 'flex', gap: '1rem', flexWrap: 'wrap'}}>
-          <Link to="/dashboard/profile" style={{textDecoration: 'none'}}>
-            <button className="btn-primary">Update Profile</button>
-          </Link>
-          <Link to="/dashboard/projects" style={{textDecoration: 'none'}}>
-            <button className="btn-primary">Manage Projects</button>
-          </Link>
-          <Link to="/dashboard/contacts" style={{textDecoration: 'none'}}>
-            <button className="btn-primary">View Messages</button>
-          </Link>
-        </div>
-      </div>
+          </section>
+        </>
+      )}
     </div>
   );
 };

@@ -314,6 +314,34 @@ exports.updateSiteSettings = async (req, res, next) => {
     const validAvail = ['available_freelance', 'open_opportunities', 'unavailable'];
     const safeAvail = validAvail.includes(availability_status) ? availability_status : 'open_opportunities';
 
+    // Validate optional URL fields (allows http/https absolute URLs or root-relative paths for OG image)
+    const isValidOptionalUrl = (val, allowRelative = false) => {
+      if (!val || String(val).trim() === '') return true;
+      const trimmed = String(val).trim();
+      if (allowRelative && trimmed.startsWith('/')) {
+        return /^\/[a-zA-Z0-9/_\-.%]+$/.test(trimmed);
+      }
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch (_) {
+        return false;
+      }
+    };
+
+    if (!isValidOptionalUrl(seo_og_image, true)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Open Graph Preview Image URL must be a valid https:// URL or start with /images/.',
+      });
+    }
+    if (!isValidOptionalUrl(social_github) || !isValidOptionalUrl(social_linkedin) || !isValidOptionalUrl(social_twitter)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Social profile links must be valid http:// or https:// URLs.',
+      });
+    }
+
     const [existing] = await db.query('SELECT id FROM site_settings LIMIT 1');
     if (existing.length === 0) {
       await db.query(
