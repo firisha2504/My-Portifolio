@@ -1,21 +1,33 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import API from "../utils/api";
+import { matchesTechFilter, TechIcon } from "../utils/techIcons";
+import { usePageMeta } from "../utils/seo";
+import ProjectCard, { FeaturedProjectCard, parseTechStack, selectFeaturedProject } from "../components/ProjectCard";
+import ProjectDetailModal from "../components/ProjectDetailModal";
 import "./Projects.css";
 
 const Projects = () => {
+  const [searchParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
-  const [filteredProjects, setFilteredProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedTech, setSelectedTech] = useState(searchParams.get("tech") || "");
+  const [activeProject, setActiveProject] = useState(null);
+
+  usePageMeta({
+    title: "Projects | Firomsa Abdi",
+    description: "Explore full-stack web applications, APIs, and creative projects built by Firomsa Abdi.",
+    path: "/projects",
+  });
 
   const fetchProjects = useCallback(async () => {
     try {
-      const { data } = await API.get(`/projects?page=${page}&limit=6`);
-      setProjects(data.data);
-      setFilteredProjects(data.data);
-      setPagination(data.pagination);
+      const { data } = await API.get(`/projects?page=${page}&limit=9`);
+      setProjects(data.data || []);
+      setPagination(data.pagination || {});
     } catch (error) {
       console.error("Error fetching projects:", error);
     } finally {
@@ -27,108 +39,134 @@ const Projects = () => {
     fetchProjects();
   }, [fetchProjects]);
 
-  useEffect(() => {
-    if (searchTerm) {
-      const filtered = projects.filter(
-        (project) =>
-          project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          project.description
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
-          (project.tech_stack &&
-            project.tech_stack
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())),
-      );
-      setFilteredProjects(filtered);
-    } else {
-      setFilteredProjects(projects);
+  const availableTechs = useMemo(() => {
+    const set = new Set();
+    projects.forEach((p) => {
+      parseTechStack(p.tech_stack).forEach((tech) => set.add(tech));
+    });
+    return Array.from(set);
+  }, [projects]);
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter((project) => {
+      const matchesSearch =
+        !searchTerm ||
+        project.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.tech_stack?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesTech = matchesTechFilter(project, selectedTech);
+      return matchesSearch && matchesTech;
+    });
+  }, [projects, searchTerm, selectedTech]);
+
+  // Show Featured/Spotlight banner only on unfiltered Page 1
+  const { featured: featuredProject, isExplicit: isExplicitFeatured } = useMemo(() => {
+    if (searchTerm || selectedTech || page !== 1) {
+      return { featured: null, isExplicit: false };
     }
-  }, [searchTerm, projects]);
+    return selectFeaturedProject(filteredProjects);
+  }, [filteredProjects, searchTerm, selectedTech, page]);
+
+  const galleryProjects = useMemo(() => {
+    if (!featuredProject) return filteredProjects;
+    return filteredProjects.filter((p) => p.id !== featuredProject.id);
+  }, [filteredProjects, featuredProject]);
 
   if (loading) return <div className="loading">Loading...</div>;
 
   return (
     <div className="projects">
-      <div className="container">
-        <h1>My Projects</h1>
-        <p className="projects-subtitle">
-          A selection of recent work showcasing my skills and experience.
-        </p>
-
-        <div className="projects-search">
-          <input
-            type="text"
-            placeholder="Search projects by title, description, or technology..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="search-icon"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
+      <div className="pg-container">
+        <div className="pg-header">
+          <span className="section-badge">Portfolio Gallery</span>
+          <h1>My Projects</h1>
+          <p>
+            A curated collection of full-stack web applications and creative builds. Select any project to inspect details, stack, and live links.
+          </p>
         </div>
 
-        <div className="projects-grid">
-          {filteredProjects.length === 0 ? (
-            <div
-              style={{
-                textAlign: "center",
-                padding: "3rem",
-                color: "var(--text-secondary)",
-                gridColumn: "1 / -1",
-              }}
+        <div className="projects-toolbar">
+          <div className="projects-search">
+            <input
+              type="text"
+              placeholder="Search projects by name, description, or tech..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
+              aria-label="Search projects"
+            />
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="search-icon"
+              aria-hidden="true"
             >
-              <p>No projects found matching your search.</p>
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </div>
+
+          {availableTechs.length > 0 && (
+            <div className="projects-tech-filters" role="group" aria-label="Filter projects by technology">
+              <button
+                type="button"
+                className={`tech-filter-chip ${selectedTech === "" ? "is-active" : ""}`}
+                onClick={() => setSelectedTech("")}
+              >
+                All
+              </button>
+              {availableTechs.map((tech) => (
+                <button
+                  key={tech}
+                  type="button"
+                  className={`tech-filter-chip ${selectedTech === tech ? "is-active" : ""}`}
+                  onClick={() => setSelectedTech(selectedTech === tech ? "" : tech)}
+                >
+                  <TechIcon name={tech} size={13} />
+                  <span>{tech}</span>
+                </button>
+              ))}
             </div>
-          ) : (
-            filteredProjects.map((project) => (
-              <div key={project.id} className="project-card">
-                {project.image_url && (
-                  <img src={project.image_url} alt={project.title} />
-                )}
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="tech-stack">
-                  {project.tech_stack &&
-                    project.tech_stack
-                      .split(",")
-                      .map((tech, i) => <span key={i}>{tech.trim()}</span>)}
-                </div>
-                <div className="project-links">
-                  {project.github_link && (
-                    <a
-                      href={project.github_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Code
-                    </a>
-                  )}
-                  {project.live_link && (
-                    <a
-                      href={project.live_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Live Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))
           )}
         </div>
-        {!searchTerm && pagination.pages > 1 && (
+
+        {filteredProjects.length === 0 ? (
+          <div className="pg-empty">
+            <p>No projects found matching your search or filter.</p>
+          </div>
+        ) : (
+          <>
+            {featuredProject && (
+              <FeaturedProjectCard
+                project={featuredProject}
+                isExplicit={isExplicitFeatured}
+                onSelect={setActiveProject}
+                activeFilter={selectedTech}
+              />
+            )}
+
+            {galleryProjects.length > 0 && (
+              <div className="pg-grid">
+                {galleryProjects.map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    index={index}
+                    onSelect={setActiveProject}
+                    activeFilter={selectedTech}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {!searchTerm && !selectedTech && pagination.pages > 1 && (
           <div className="pagination">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -148,6 +186,11 @@ const Projects = () => {
           </div>
         )}
       </div>
+
+      <ProjectDetailModal
+        project={activeProject}
+        onClose={() => setActiveProject(null)}
+      />
     </div>
   );
 };

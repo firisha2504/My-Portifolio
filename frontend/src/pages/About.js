@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import API from '../utils/api';
+import AboutSplit from '../components/AboutSplit';
+import { TechIcon } from '../utils/techIcons';
 import './About.css';
 
 const About = () => {
@@ -107,6 +109,8 @@ const About = () => {
           </div>
         </section>
 
+        <AboutSplit />
+
         <section className="skills-section">
           <h2>Skills & Technologies</h2>
           <p className="skills-subtitle">Tools and technologies I work with</p>
@@ -121,7 +125,10 @@ const About = () => {
                   </div>
                   <div className="category-skills">
                     {category.skills.map((skill) => (
-                      <span key={skill.id} className="skill-tag">{skill.name}</span>
+                      <span key={skill.id} className="skill-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <TechIcon name={skill.name} size={15} />
+                        {skill.name}
+                      </span>
                     ))}
                   </div>
                 </div>

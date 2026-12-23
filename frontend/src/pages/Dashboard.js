@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import API from '../utils/api';
 import Modal from '../components/Modal';
+import {
+  AnalyticsPanel,
+  DesignsManager,
+  ServicesManager,
+  TimelineManager,
+  TestimonialsManager,
+  SiteSeoManager,
+} from '../components/AdminContentManagers';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -66,6 +74,49 @@ const Dashboard = () => {
             </svg>
             Messages
           </Link>
+          <Link to="/dashboard/designs" className={isActive('/dashboard/designs') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Design Gallery
+          </Link>
+          <Link to="/dashboard/services" className={isActive('/dashboard/services') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            Services
+          </Link>
+          <Link to="/dashboard/timeline" className={isActive('/dashboard/timeline') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 15"/>
+            </svg>
+            Timeline
+          </Link>
+          <Link to="/dashboard/testimonials" className={isActive('/dashboard/testimonials') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Testimonials
+          </Link>
+          <Link to="/dashboard/analytics" className={isActive('/dashboard/analytics') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            Analytics
+          </Link>
+          <Link to="/dashboard/site-seo" className={isActive('/dashboard/site-seo') ? 'active' : ''}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            Site &amp; SEO
+          </Link>
           <Link to="/dashboard/settings" className={isActive('/dashboard/settings') ? 'active' : ''}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="3"/>
@@ -92,6 +143,12 @@ const Dashboard = () => {
           <Route path="/projects" element={<ProjectsManager />} />
           <Route path="/skills" element={<SkillsManager />} />
           <Route path="/contacts" element={<ContactsManager />} />
+          <Route path="/designs" element={<DesignsManager />} />
+          <Route path="/services" element={<ServicesManager />} />
+          <Route path="/timeline" element={<TimelineManager />} />
+          <Route path="/testimonials" element={<TestimonialsManager />} />
+          <Route path="/analytics" element={<AnalyticsPanel />} />
+          <Route path="/site-seo" element={<SiteSeoManager />} />
           <Route path="/settings" element={<AdminSettings />} />
         </Routes>
       </div>
@@ -112,15 +169,26 @@ const DashboardOverview = () => {
 
   const fetchStats = async () => {
     try {
-      const [projectsRes, contactsRes] = await Promise.all([
-        API.get('/projects'),
-        API.get('/contacts')
+      const [projectsRes, contactsRes, analyticsRes] = await Promise.allSettled([
+        API.get('/projects?all=1&limit=50'),
+        API.get('/contacts'),
+        API.get('/analytics/summary'),
       ]);
-      
+
+      const projTotal = projectsRes.status === 'fulfilled'
+        ? (projectsRes.value.data.pagination?.total || projectsRes.value.data.data.length)
+        : 0;
+      const contactsTotal = contactsRes.status === 'fulfilled'
+        ? contactsRes.value.data.data.length
+        : 0;
+      const realViews = analyticsRes.status === 'fulfilled'
+        ? (analyticsRes.value.data?.data?.totals?.project_view || 0)
+        : 0;
+
       setStats({
-        projects: projectsRes.data.pagination?.total || projectsRes.data.data.length,
-        contacts: contactsRes.data.data.length,
-        views: Math.floor(Math.random() * 1000) + 500
+        projects: projTotal,
+        contacts: contactsTotal,
+        views: realViews,
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -170,7 +238,7 @@ const DashboardOverview = () => {
             </div>
           </div>
           <div className="stat-value">{stats.views}</div>
-          <div className="stat-label">Profile Views</div>
+          <div className="stat-label">Project Views (Real)</div>
         </div>
       </div>
 
@@ -490,14 +558,27 @@ const ProjectsManager = () => {
   const [modal, setModal] = useState({ isOpen: false, type: '', title: '', message: '', onConfirm: null });
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
-  const [formData, setFormData] = useState({
+  const emptyProjectForm = {
     title: '',
+    slug: '',
     description: '',
     tech_stack: '',
     github_link: '',
     live_link: '',
-    image_url: ''
-  });
+    image_url: '',
+    is_featured: false,
+    published: true,
+    role: '',
+    problem: '',
+    solution: '',
+    features: '',
+    architecture: '',
+    challenges: '',
+    screenshots: '',
+    seo_title: '',
+    seo_description: '',
+  };
+  const [formData, setFormData] = useState(emptyProjectForm);
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -508,7 +589,7 @@ const ProjectsManager = () => {
 
   const fetchProjects = async () => {
     try {
-      const { data } = await API.get('/projects');
+      const { data } = await API.get('/projects?all=1&limit=50');
       setProjects(data.data);
     } catch (error) {
       console.error('Error fetching projects:', error);
@@ -543,12 +624,24 @@ const ProjectsManager = () => {
   const startEdit = (project) => {
     setEditingProject(project.id);
     setFormData({
-      title: project.title,
-      description: project.description,
+      title: project.title || '',
+      slug: project.slug || '',
+      description: project.description || '',
       tech_stack: project.tech_stack || '',
       github_link: project.github_link || '',
       live_link: project.live_link || '',
-      image_url: project.image_url || ''
+      image_url: project.image_url || '',
+      is_featured: Boolean(project.is_featured),
+      published: project.published === undefined ? true : Boolean(project.published),
+      role: project.role || '',
+      problem: project.problem || '',
+      solution: project.solution || '',
+      features: project.features || '',
+      architecture: project.architecture || '',
+      challenges: project.challenges || '',
+      screenshots: project.screenshots || '',
+      seo_title: project.seo_title || '',
+      seo_description: project.seo_description || '',
     });
     setImagePreview(project.image_url);
     setShowAddForm(false);
@@ -556,14 +649,7 @@ const ProjectsManager = () => {
 
   const cancelEdit = () => {
     setEditingProject(null);
-    setFormData({
-      title: '',
-      description: '',
-      tech_stack: '',
-      github_link: '',
-      live_link: '',
-      image_url: ''
-    });
+    setFormData(emptyProjectForm);
     setImageFile(null);
     setImagePreview(null);
   };
@@ -573,11 +659,10 @@ const ProjectsManager = () => {
     setLoading(true);
     try {
       const submitData = new FormData();
-      submitData.append('title', formData.title);
-      submitData.append('description', formData.description);
-      submitData.append('tech_stack', formData.tech_stack);
-      submitData.append('github_link', formData.github_link);
-      submitData.append('live_link', formData.live_link);
+      Object.entries(formData).forEach(([key, val]) => {
+        if (key === 'image_url') return;
+        submitData.append(key, typeof val === 'boolean' ? String(val) : (val || ''));
+      });
       
       if (imageFile) {
         submitData.append('image', imageFile);
@@ -780,6 +865,49 @@ const ProjectsManager = () => {
             onChange={handleChange}
             disabled={imageFile !== null}
           />
+          <input
+            type="text"
+            name="slug"
+            placeholder="Custom URL Slug (e.g., teamflow-crm — auto-generated if empty)"
+            value={formData.slug}
+            onChange={handleChange}
+          />
+          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', padding: '0.4rem 0' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={Boolean(formData.is_featured)}
+                onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
+                style={{ width: 'auto' }}
+              />
+              Featured Project (Spotlight Banner)
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={Boolean(formData.published)}
+                onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                style={{ width: 'auto' }}
+              />
+              Published Publicly
+            </label>
+          </div>
+          <details style={{ margin: '0.5rem 0 1rem' }}>
+            <summary style={{ cursor: 'pointer', color: 'var(--cyan)', fontWeight: 600, marginBottom: '0.75rem' }}>
+              Case Study &amp; SEO Details (Optional)
+            </summary>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <input type="text" name="role" placeholder="My Role (e.g., Full Stack Developer)" value={formData.role} onChange={handleChange} />
+              <textarea name="problem" placeholder="Problem Being Solved" rows="2" value={formData.problem} onChange={handleChange} />
+              <textarea name="solution" placeholder="Solution Overview" rows="2" value={formData.solution} onChange={handleChange} />
+              <textarea name="features" placeholder="Main Features (one per line or comma separated)" rows="3" value={formData.features} onChange={handleChange} />
+              <textarea name="architecture" placeholder="Architecture & Database Overview" rows="2" value={formData.architecture} onChange={handleChange} />
+              <textarea name="challenges" placeholder="Technical Challenges & Solutions" rows="2" value={formData.challenges} onChange={handleChange} />
+              <textarea name="screenshots" placeholder="Additional Screenshot URLs (one per line)" rows="2" value={formData.screenshots} onChange={handleChange} />
+              <input type="text" name="seo_title" placeholder="Custom SEO Title" value={formData.seo_title} onChange={handleChange} />
+              <textarea name="seo_description" placeholder="Custom SEO Description" rows="2" value={formData.seo_description} onChange={handleChange} />
+            </div>
+          </details>
           <div style={{ display: 'flex', gap: '1rem' }}>
             <button type="submit" className="btn-primary" disabled={loading} style={{ flex: 1 }}>
               {loading ? (editingProject ? 'Updating...' : 'Adding...') : (editingProject ? 'Update Project' : 'Add Project')}

@@ -8,12 +8,23 @@ exports.createContact = async (req, res, next) => {
       return res.status(400).json({ success: false, errors: errors.array() });
     }
 
+    // Honeypot anti-spam trap: silently succeed if a bot filled the hidden website field
+    if (req.body.website && String(req.body.website).trim() !== '') {
+      return res.status(201).json({ success: true, message: 'Message sent successfully' });
+    }
+
     const { name, email, subject, message } = req.body;
 
     await db.query(
       'INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)',
       [name, email, subject, message]
     );
+
+    // Log anonymous contact submission analytics (non-blocking)
+    db.query(
+      'INSERT INTO analytics_events (event_type, target_label) VALUES (?, ?)',
+      ['contact_submit', subject ? String(subject).slice(0, 160) : 'General Inquiry']
+    ).catch(() => {});
 
     res.status(201).json({ success: true, message: 'Message sent successfully' });
   } catch (error) {

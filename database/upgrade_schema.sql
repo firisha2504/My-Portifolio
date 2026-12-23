@@ -1,0 +1,71 @@
+-- =================================================================
+-- FIROMSA PORTFOLIO — FULL PROFESSIONAL UPGRADE MIGRATION
+-- Safe to run multiple times on MySQL 8+ (Clever Cloud / local MySQL)
+-- =================================================================
+
+-- 1. Design Gallery Items (Logo, Branding, Posters, UI/UX, Ps, Ai)
+CREATE TABLE IF NOT EXISTS design_items (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(60) NOT NULL,
+  description TEXT,
+  image_url VARCHAR(500) NOT NULL,
+  client_name VARCHAR(120),
+  tools VARCHAR(255),
+  display_order INT DEFAULT 0,
+  published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 2. Services Offered
+CREATE TABLE IF NOT EXISTS services (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  icon VARCHAR(24) DEFAULT '⚡',
+  deliverables TEXT,
+  display_order INT DEFAULT 0,
+  published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 3. Education, Experience, Freelance Milestones & Certifications Timeline
+CREATE TABLE IF NOT EXISTS timeline_items (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  type ENUM('education', 'experience', 'freelance', 'certification', 'achievement') NOT NULL DEFAULT 'experience',
+  title VARCHAR(150) NOT NULL,
+  organization VARCHAR(150),
+  period VARCHAR(80),
+  description TEXT,
+  display_order INT DEFAULT 0,
+  published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 4. Client Testimonials
+CREATE TABLE IF NOT EXISTS testimonials (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  role VARCHAR(120),
+  company VARCHAR(120),
+  quote TEXT NOT NULL,
+  project_title VARCHAR(150),
+  rating TINYINT DEFAULT 5,
+  published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 5. Privacy-Conscious Anonymous Analytics Events (no IP, no UA, no PII)
+CREATE TABLE IF NOT EXISTS analytics_events (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  event_type ENUM('project_view', 'live_demo_click', 'github_click', 'resume_download', 'contact_submit') NOT NULL,
+  target_id VARCHAR(80) NULL,
+  target_label VARCHAR(160) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_event_type (event_type),
+  INDEX idx_created_at (created_at)
+);

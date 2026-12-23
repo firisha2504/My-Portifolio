@@ -30,8 +30,8 @@ const fileFilter = (req, file, cb) => {
       cb(new Error('Only PDF files are allowed for resume'));
     }
   } else {
-    // Allow images for profile picture and projects
-    const allowedTypes = /jpeg|jpg|png|gif/;
+    // Allow images for profile picture, design gallery and projects
+    const allowedTypes = /jpeg|jpg|png|gif|webp/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
     const mimetype = allowedTypes.test(file.mimetype);
 

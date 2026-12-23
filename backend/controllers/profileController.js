@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const db = require('../config/db');
 const cloudinary = require('../config/cloudinary');
 
@@ -5,6 +7,46 @@ exports.getProfile = async (req, res, next) => {
   try {
     const [rows] = await db.query('SELECT * FROM profile LIMIT 1');
     res.json({ success: true, data: rows[0] || {} });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getResumeMeta = async (req, res, next) => {
+  try {
+    const [rows] = await db.query('SELECT resume_link, updated_at FROM profile LIMIT 1');
+    const row = rows[0] || {};
+    const resumeLink = row.resume_link || '';
+    if (!resumeLink) {
+      return res.json({ success: true, data: { exists: false, resume_link: '', updated_at: row.updated_at || null } });
+    }
+
+    let sizeBytes = null;
+    let fileUpdatedAt = row.updated_at || null;
+    let format = /\.pdf(\?|$)/i.test(resumeLink) ? 'PDF' : 'Document';
+
+    // Read real disk metadata only when stored locally in /uploads/
+    const uploadMatch = resumeLink.match(/\/uploads\/([^/?#]+)$/);
+    if (uploadMatch) {
+      const safeName = path.basename(decodeURIComponent(uploadMatch[1]));
+      const diskPath = path.join(__dirname, '..', 'uploads', safeName);
+      if (fs.existsSync(diskPath)) {
+        const stat = fs.statSync(diskPath);
+        sizeBytes = stat.size;
+        fileUpdatedAt = stat.mtime.toISOString();
+      }
+    }
+
+    res.json({
+      success: true,
+      data: {
+        exists: true,
+        resume_link: resumeLink,
+        format,
+        sizeBytes,
+        updated_at: fileUpdatedAt,
+      },
+    });
   } catch (error) {
     next(error);
   }

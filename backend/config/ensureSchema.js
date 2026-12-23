@@ -1,0 +1,122 @@
+const db = require('./db');
+
+async function ensureColumn(table, column, definition) {
+  const [rows] = await db.query(
+    `SELECT COUNT(*) AS cnt
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?`,
+    [table, column]
+  );
+  if (rows[0].cnt === 0) {
+    await db.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    console.log(`[schema] Added ${table}.${column}`);
+  }
+}
+
+/**
+ * Safely creates upgrade tables and optional columns on startup.
+ * Never drops or modifies existing data; errors are logged cleanly so server still starts.
+ */
+async function ensureUpgradeSchema() {
+  try {
+    // Projects case study & admin controls
+    await ensureColumn('projects', 'slug', 'VARCHAR(180) NULL UNIQUE');
+    await ensureColumn('projects', 'is_featured', 'BOOLEAN DEFAULT FALSE');
+    await ensureColumn('projects', 'published', 'BOOLEAN DEFAULT TRUE');
+    await ensureColumn('projects', 'role', 'VARCHAR(150) NULL');
+    await ensureColumn('projects', 'problem', 'TEXT NULL');
+    await ensureColumn('projects', 'solution', 'TEXT NULL');
+    await ensureColumn('projects', 'features', 'TEXT NULL');
+    await ensureColumn('projects', 'architecture', 'TEXT NULL');
+    await ensureColumn('projects', 'challenges', 'TEXT NULL');
+    await ensureColumn('projects', 'screenshots', 'TEXT NULL');
+    await ensureColumn('projects', 'seo_title', 'VARCHAR(180) NULL');
+    await ensureColumn('projects', 'seo_description', 'VARCHAR(320) NULL');
+
+    // Site settings availability & SEO controls
+    await ensureColumn('site_settings', 'availability_status', "VARCHAR(40) DEFAULT 'open_opportunities'");
+    await ensureColumn('site_settings', 'availability_note', 'VARCHAR(200) NULL');
+    await ensureColumn('site_settings', 'seo_title', 'VARCHAR(180) NULL');
+    await ensureColumn('site_settings', 'seo_description', 'VARCHAR(320) NULL');
+    await ensureColumn('site_settings', 'seo_og_image', 'VARCHAR(500) NULL');
+
+    // Upgrade tables
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS design_items (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        title VARCHAR(150) NOT NULL,
+        category VARCHAR(60) NOT NULL,
+        description TEXT,
+        image_url VARCHAR(500) NOT NULL,
+        client_name VARCHAR(120),
+        tools VARCHAR(255),
+        display_order INT DEFAULT 0,
+        published BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS services (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        title VARCHAR(150) NOT NULL,
+        description TEXT NOT NULL,
+        icon VARCHAR(24) DEFAULT '⚡',
+        deliverables TEXT,
+        display_order INT DEFAULT 0,
+        published BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS timeline_items (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        type ENUM('education', 'experience', 'freelance', 'certification', 'achievement') NOT NULL DEFAULT 'experience',
+        title VARCHAR(150) NOT NULL,
+        organization VARCHAR(150),
+        period VARCHAR(80),
+        description TEXT,
+        display_order INT DEFAULT 0,
+        published BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS testimonials (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(120) NOT NULL,
+        role VARCHAR(120),
+        company VARCHAR(120),
+        quote TEXT NOT NULL,
+        project_title VARCHAR(150),
+        rating TINYINT DEFAULT 5,
+        published BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS analytics_events (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        event_type ENUM('project_view', 'live_demo_click', 'github_click', 'resume_download', 'contact_submit') NOT NULL,
+        target_id VARCHAR(80) NULL,
+        target_label VARCHAR(160) NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_event_type (event_type),
+        INDEX idx_created_at (created_at)
+      )
+    `);
+
+    console.log('[schema] Upgrade schema verified.');
+  } catch (err) {
+    console.warn('[schema] Skipped auto-migration:', err.message);
+  }
+}
+
+module.exports = ensureUpgradeSchema;

@@ -1,0 +1,332 @@
+/* Shared styling for Services, Timeline, Testimonials & SkillsMatrix */
+.ps-section {
+  padding: 5.5rem 0;
+  background: var(--bg-primary);
+}
+
+.ps-section.ps-alt {
+  background: var(--bg-secondary);
+}
+
+/* Services */
+.ps-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+
+.ps-service-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.65rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ps-service-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 14px 32px rgba(2, 8, 23, 0.35);
+}
+
+.ps-service-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  margin-bottom: 1.1rem;
+}
+
+.ps-service-card h3 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.18rem;
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+}
+
+.ps-service-card p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+.ps-deliverables {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ps-deliverables li {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding-left: 1rem;
+  position: relative;
+}
+
+.ps-deliverables li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+}
+
+.ps-service-cta {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: var(--cyan);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ps-service-cta:hover {
+  background: var(--cyan);
+  color: #04101f;
+}
+
+/* Tabs */
+.ps-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.ps-tab {
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ps-tab.is-active {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* Timeline */
+.ps-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 820px;
+  position: relative;
+}
+
+.ps-timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(56, 189, 248, 0.45), rgba(148, 163, 184, 0.12));
+}
+
+.ps-tl-item {
+  position: relative;
+  padding-left: 56px;
+  margin-bottom: 1.5rem;
+}
+
+.ps-tl-node {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  background: var(--bg-card);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+}
+
+.ps-tl-card {
+  padding: 1.25rem 1.4rem;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ps-tl-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.ps-tl-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.ps-tl-period {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ps-tl-card h3 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.08rem;
+  margin: 0 0 0.2rem;
+  color: var(--text-primary);
+}
+
+.ps-tl-org {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+
+.ps-tl-card p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Testimonials */
+.ps-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.4rem;
+}
+
+.ps-quote-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  margin: 0;
+}
+
+.ps-stars {
+  color: #fbbf24;
+  font-size: 0.92rem;
+  letter-spacing: 2px;
+  margin-bottom: 0.75rem;
+}
+
+.ps-quote-text {
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--text-primary);
+  margin: 0 0 1.2rem;
+  flex: 1;
+}
+
+.ps-quote-author {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ps-quote-author strong {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.ps-quote-author span {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Grouped Skills Matrix (NO fake percentage bars) */
+.ps-skills-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.2rem;
+}
+
+.ps-skill-group {
+  padding: 1.35rem;
+  border-radius: 16px;
+  background: var(--bg-primary);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ps-skill-group h3 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  margin: 0 0 0.95rem;
+}
+
+.ps-skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ps-skill-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ps-skill-tile:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 229, 255, 0.12);
+}
+
+.ps-skill-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--cyan);
+}
