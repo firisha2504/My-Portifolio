@@ -8,6 +8,7 @@ import { usePageMeta } from '../utils/seo';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import HeroCanvas from '../components/HeroCanvas';
 import FSLogo from '../components/FSLogo';
+import AboutShowcase from '../components/AboutShowcase';
 import AboutSplit from '../components/AboutSplit';
 import TechUniverse from '../components/TechUniverse';
 import SkillsMatrix from '../components/SkillsMatrix';
@@ -392,63 +393,16 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
         </a>
       </section>
 
-      {/* ===== PHASE 6: CREATIVE ABOUT SECTION ===== */}
+      {/* ===== REDESIGNED ABOUT ME, DUAL-IDENTITY & TECH STACK ===== */}
       <section id="about" className="about-section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-badge">About Me</span>
-            <h2>Who I Am</h2>
-            <p>Building digital experiences with passion and precision</p>
-          </div>
-
           <div className="about-content">
-            <div className="about-main">
-              <div className="about-text-card">
-                <div className="about-greeting">
-                  <span className="greeting-badge">👋 Hello!</span>
-                </div>
-                <p className="about-intro">
-                  I'm <span className="highlight">{profile?.name || NAME}</span>,
-                  a passionate full-stack developer who loves building meaningful digital experiences.
-                </p>
-                <p className="about-description">
-                  {profile?.bio ||
-                    'I design and develop modern web applications from front to back, combining clean UI design, powerful backend functionality, and efficient database management to create meaningful digital experiences.'}
-                </p>
-                <p className="about-tech">
-                  With the <span className="tech-highlight">MERN stack</span> as my core toolkit,
-                  I build responsive, database-driven applications that solve real-world problems.
-                </p>
-              </div>
+            <AboutShowcase profile={profile} siteSettings={siteSettings} showHeader />
 
-              <div className="about-highlights-grid">
-                <div className="highlight-card">
-                  <span className="highlight-emoji">🚀</span>
-                  <h4>Fast Learner</h4>
-                  <p>Adapts quickly to new technologies</p>
-                </div>
-                <div className="highlight-card">
-                  <span className="highlight-emoji">💡</span>
-                  <h4>Problem Solver</h4>
-                  <p>Elegant solutions to complex problems</p>
-                </div>
-                <div className="highlight-card">
-                  <span className="highlight-emoji">🤝</span>
-                  <h4>Team Player</h4>
-                  <p>Thrives in collaborative environments</p>
-                </div>
-                <div className="highlight-card">
-                  <span className="highlight-emoji">✨</span>
-                  <h4>Detail Oriented</h4>
-                  <p>Cares about quality and architecture</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Developer vs Designer Split */}
+            {/* Dual-Identity Showcase: Developer | Dual Craft | Designer */}
             <AboutSplit />
 
-            {/* Grouped Skills Matrix (Frontend, Backend, Database, Tools, Graphic Design) */}
+            {/* Clean 4-Card Tech Stack Showcase */}
             <SkillsMatrix
               skills={skills}
               projects={projects}

@@ -1,245 +1,338 @@
-.about-split {
-  margin: 3rem 0;
+/* ============================================================
+   DUAL-IDENTITY SHOWCASE (Developer / Dual Craft / Designer)
+   ============================================================ */
+
+.ds-wrap {
+  margin: 0 0 3.5rem;
 }
 
-.split-switcher {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem;
+/* Segmented Switcher with Animated Indicator */
+.ds-switcher {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: 390px;
+  padding: 4px;
   border-radius: 999px;
   background: var(--bg-primary);
-  border: 1px solid var(--border);
-  margin: 0 auto 2rem;
-  width: fit-content;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  margin: 0 auto 1.4rem;
 }
 
-.split-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.48rem 1.1rem;
+[data-theme="light"] .ds-switcher {
+  background: #f1f5f9;
+}
+
+.ds-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  height: calc(100% - 8px);
   border-radius: 999px;
-  font-size: 0.85rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  z-index: 0;
+}
+
+.ds-slider.tone-developer {
+  background: rgba(0, 229, 255, 0.18);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+}
+
+.ds-slider.tone-both {
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(255, 215, 0, 0.18));
+  border: 1px solid rgba(148, 163, 184, 0.38);
+}
+
+.ds-slider.tone-designer {
+  background: rgba(255, 215, 0, 0.18);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+}
+
+.ds-tab {
+  position: relative;
+  z-index: 1;
+  padding: 0.52rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: color 0.22s ease;
 }
 
-.split-switch-btn:hover {
+.ds-tab.is-active {
   color: var(--text-primary);
 }
 
-.split-switch-btn.is-active {
-  background: rgba(0, 229, 255, 0.16);
-  color: var(--cyan);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
+.ds-tab:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
-.split-switch-btn.designer.is-active {
-  background: rgba(255, 215, 0, 0.15);
-  color: var(--accent);
-  box-shadow: 0 0 14px rgba(255, 215, 0, 0.2);
+.ds-dual-tagline {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 1.65rem;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
-.split-panels {
+/* Panels Layout */
+.ds-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  transition: grid-template-columns 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 1.25rem;
+  align-items: stretch;
 }
 
-.about-split.focus-developer .split-panels {
-  grid-template-columns: 1.24fr 0.82fr;
+.ds-wrap.mode-both .ds-grid {
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
 }
 
-.about-split.focus-designer .split-panels {
-  grid-template-columns: 0.82fr 1.24fr;
+.ds-wrap.mode-developer .ds-grid,
+.ds-wrap.mode-designer .ds-grid {
+  grid-template-columns: 1fr;
+  max-width: 860px;
+  margin: 0 auto;
 }
 
-.split-panel {
+.ds-wrap.mode-developer .ds-des,
+.ds-wrap.mode-designer .ds-dev {
+  display: none;
+}
+
+/* Connection Bridge */
+.ds-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ds-bridge-line {
+  width: 1px;
+  flex: 1;
+  background: linear-gradient(to bottom, rgba(0, 229, 255, 0.35), rgba(255, 215, 0, 0.35));
+}
+
+.ds-bridge-core {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(255, 215, 0, 0.2));
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: var(--text-primary);
+}
+
+/* Individual Showcase Panel */
+.ds-panel {
   position: relative;
   overflow: hidden;
+  padding: 1.85rem;
   border-radius: 20px;
-  padding: 2rem;
   background: var(--bg-primary);
-  border: 1px solid var(--border);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  animation: dsPanelIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.panel-developer:hover,
-.about-split.focus-developer .panel-developer {
-  border-color: rgba(0, 229, 255, 0.55);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), 0 0 28px rgba(0, 229, 255, 0.12);
+[data-theme="light"] .ds-panel {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
 }
 
-.panel-designer:hover,
-.about-split.focus-designer .panel-designer {
-  border-color: rgba(255, 215, 0, 0.55);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), 0 0 28px rgba(255, 215, 0, 0.1);
+@keyframes dsPanelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.panel-bg-motif {
+.ds-dev:hover {
+  border-color: rgba(0, 229, 255, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 229, 255, 0.08);
+}
+
+.ds-des:hover {
+  border-color: rgba(255, 215, 0, 0.48);
+  box-shadow: 0 14px 36px rgba(255, 215, 0, 0.07);
+}
+
+/* Subtle Decorative Background Motifs */
+.ds-bg-pattern {
   position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
+  inset: 0;
   pointer-events: none;
-  opacity: 0.3;
-  transition: opacity 0.35s ease, transform 0.45s ease;
+  opacity: 0.45;
 }
 
-.panel-developer:hover .panel-bg-motif,
-.panel-designer:hover .panel-bg-motif {
-  opacity: 0.62;
-  transform: scale(1.05);
+.dev-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(circle at 88% 14%, #000 0%, transparent 56%);
+  mask-image: radial-gradient(circle at 88% 14%, #000 0%, transparent 56%);
 }
 
-.code-motif pre {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  line-height: 1.5;
-  color: var(--cyan);
-  margin: 0;
-  text-align: right;
-}
-
-.design-motif svg {
-  width: 155px;
+.des-bezier svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 210px;
   height: auto;
+  opacity: 0.55;
 }
 
-.panel-header {
+.ds-panel-head {
   position: relative;
   z-index: 2;
   margin-bottom: 1.4rem;
 }
 
-.panel-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+.ds-pill {
+  display: inline-block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
-  padding: 0.28rem 0.78rem;
+  letter-spacing: 0.1em;
+  padding: 0.24rem 0.72rem;
   border-radius: 999px;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.7rem;
 }
 
-.panel-pill.cyan {
+.ds-pill.cyan {
   background: rgba(0, 229, 255, 0.12);
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  border: 1px solid rgba(0, 229, 255, 0.34);
   color: var(--cyan);
 }
 
-.panel-pill.gold {
+.ds-pill.gold {
   background: rgba(255, 215, 0, 0.12);
-  border: 1px solid rgba(255, 215, 0, 0.35);
+  border: 1px solid rgba(255, 215, 0, 0.4);
   color: var(--accent);
 }
 
-.panel-header h3 {
+.ds-panel-head h3 {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 1.9rem;
+  font-size: 1.45rem;
   font-weight: 800;
   color: var(--text-primary);
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.3rem;
 }
 
-.panel-header p {
+.ds-panel-head p {
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  font-size: 0.95rem;
   margin: 0;
 }
 
-.panel-list {
+/* Capabilities Grid */
+.ds-cap-grid {
   position: relative;
   z-index: 2;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.6rem;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem;
 }
 
-.panel-list li {
+.ds-cap-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.68rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.36);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.panel-bullet {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-top: 0.48rem;
+[data-theme="light"] .ds-cap-item {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.ds-cap-item:hover {
+  transform: translateY(-2px);
+}
+
+.ds-dev .ds-cap-item:hover { border-color: rgba(0, 229, 255, 0.38); }
+.ds-des .ds-cap-item:hover { border-color: rgba(255, 215, 0, 0.42); }
+
+.ds-cap-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.panel-bullet.cyan {
-  background: var(--cyan);
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+.ds-cap-icon.cyan {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--cyan);
 }
 
-.panel-bullet.gold {
-  background: var(--accent);
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+.ds-cap-icon.gold {
+  background: rgba(255, 215, 0, 0.12);
+  color: var(--accent);
 }
 
-.panel-list strong {
+.ds-cap-item strong {
   display: block;
-  color: var(--text-primary);
-  font-size: 0.96rem;
-  margin-bottom: 0.12rem;
-}
-
-.panel-list span {
-  display: block;
-  color: var(--text-secondary);
   font-size: 0.86rem;
-  line-height: 1.45;
-}
-
-.panel-tool-strip {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
-}
-
-.panel-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
   color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin-bottom: 0.15rem;
 }
 
-@media (max-width: 900px) {
-  .split-panels,
-  .about-split.focus-developer .split-panels,
-  .about-split.focus-designer .split-panels {
+.ds-cap-item span {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .ds-wrap.mode-both .ds-grid {
     grid-template-columns: 1fr;
   }
 
-  .split-panel {
-    padding: 1.5rem;
+  .ds-bridge {
+    flex-direction: row;
+    height: 30px;
   }
 
-  .panel-bg-motif {
-    opacity: 0.2;
+  .ds-bridge-line {
+    height: 1px;
+    width: auto;
+    background: linear-gradient(to right, rgba(0, 229, 255, 0.35), rgba(255, 215, 0, 0.35));
+  }
+}
+
+@media (max-width: 640px) {
+  .ds-panel {
+    padding: 1.3rem;
+  }
+
+  .ds-cap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-slider,
+  .ds-panel {
+    transition: none;
+    animation: none;
   }
 }

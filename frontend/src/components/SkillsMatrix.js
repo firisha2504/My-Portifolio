@@ -1,41 +1,95 @@
-import React, { useMemo } from 'react';
-import { TechIcon, getTechMeta, matchesTechFilter } from '../utils/techIcons';
-import './PortfolioSections.css';
+import React, { useMemo, useState } from 'react';
+import { TechIcon, getTechMeta } from '../utils/techIcons';
+import './SkillsMatrix.css';
 
-const GROUP_ORDER = ['Frontend', 'Backend', 'Database', 'Tools', 'Graphic Design'];
+const CATEGORY_META = [
+  {
+    id: 'Frontend',
+    title: 'Frontend',
+    tone: 'cyan',
+    icon: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  },
+  {
+    id: 'Backend',
+    title: 'Backend',
+    tone: 'blue',
+    icon: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="18" r="1"/>',
+  },
+  {
+    id: 'Database',
+    title: 'Database',
+    tone: 'teal',
+    icon: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  },
+  {
+    id: 'Tools & DevOps',
+    title: 'Tools & DevOps',
+    tone: 'gold',
+    icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  },
+];
 
-function mapCategory(rawCategory = '', techName = '') {
+const TECH_TOOLTIPS = {
+  react: 'Component-driven UI library for modern web apps.',
+  javascript: 'Core scripting language powering frontend & Node.js.',
+  typescript: 'Typed JavaScript for safer, maintainable codebases.',
+  html5: 'Semantic markup for accessible web structure.',
+  css3: 'Responsive layouts, flexbox, grid, and smooth motion.',
+  tailwind: 'Utility-first CSS framework for rapid UI styling.',
+  nodejs: 'Event-driven JavaScript runtime for backend services.',
+  express: 'Lightweight web framework for REST APIs.',
+  restapi: 'Structured HTTP endpoints for client-server data.',
+  mysql: 'Relational SQL database for structured application data.',
+  postgresql: 'Advanced open-source relational database system.',
+  mongodb: 'Flexible document database for JSON-like records.',
+  redis: 'Fast in-memory store for caching and sessions.',
+  git: 'Distributed version control for source code history.',
+  github: 'Code hosting, pull requests, and collaboration.',
+  docker: 'Containerization for consistent deployments.',
+  linux: 'Server environment, CLI tooling, and hosting.',
+  vscode: 'Primary code editor and debugging workspace.',
+  figma: 'Interface prototyping and collaborative design.',
+  photoshop: 'Raster editing, retouching, and visual compositing.',
+  illustrator: 'Vector illustration, logos, and brand graphics.',
+};
+
+function classifySkill(rawCategory = '', name = '') {
   const c = String(rawCategory).toLowerCase();
-  const n = String(techName).toLowerCase();
-  if (/design|photoshop|illustrator|figma|branding|ui/.test(c) || /photoshop|illustrator|figma/.test(n)) {
-    return 'Graphic Design';
+  const n = String(name).toLowerCase();
+  if (/front|mobile|react|html|css|next|tailwind|javascript|typescript|responsive/.test(`${c} ${n}`) && !/node/.test(n)) {
+    return 'Frontend';
   }
-  if (/front|mobile|react|html|css|next|tailwind/.test(c)) return 'Frontend';
-  if (/back|api|node|express|python/.test(c)) return 'Backend';
-  if (/data|sql|mongo|redis|postgres/.test(c)) return 'Database';
-  return 'Tools';
+  if (/back|api|node|express|auth|socket|graphql|python/.test(`${c} ${n}`)) {
+    return 'Backend';
+  }
+  if (/data|mysql|postgres|mongo|prisma|redis|sql/.test(`${c} ${n}`)) {
+    return 'Database';
+  }
+  return 'Tools & DevOps';
 }
 
 const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
-  const grouped = useMemo(() => {
-    const buckets = {
+  const [selectedCat, setSelectedCat] = useState('All');
+
+  // Strictly populated from real /api/skills + parsed /api/projects tech stacks (no invented skills)
+  const buckets = useMemo(() => {
+    const map = {
       Frontend: new Map(),
       Backend: new Map(),
       Database: new Map(),
-      Tools: new Map(),
-      'Graphic Design': new Map(),
+      'Tools & DevOps': new Map(),
     };
 
-    const add = (name, rawCat) => {
-      const clean = String(name || '').trim();
+    const add = (rawName, rawCat = '') => {
+      const clean = String(rawName || '').trim();
       if (!clean) return;
       const meta = getTechMeta(clean);
-      const group = mapCategory(rawCat || meta.category, clean);
-      if (!buckets[group].has(meta.id)) {
-        buckets[group].set(meta.id, {
+      const bucket = classifySkill(rawCat || meta.category, clean);
+      if (!map[bucket].has(meta.id)) {
+        map[bucket].set(meta.id, {
           id: meta.id,
           name: clean,
-          projectCount: projects.filter((p) => matchesTechFilter(p, clean)).length,
+          tip: TECH_TOOLTIPS[meta.id] || `${clean} — used in Firomsa's portfolio`,
         });
       }
     };
@@ -46,46 +100,93 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean)
-        .forEach((t) => add(t, ''));
+        .forEach((t) => add(t));
     });
 
-    return GROUP_ORDER.map((group) => ({
-      group,
-      items: Array.from(buckets[group].values()),
-    })).filter((g) => g.items.length > 0);
+    return CATEGORY_META.map((cat) => ({
+      ...cat,
+      items: Array.from(map[cat.id].values()),
+    })).filter((cat) => cat.items.length > 0);
   }, [skills, projects]);
 
-  if (grouped.length === 0) return null;
+  const visibleBuckets = useMemo(() => {
+    if (selectedCat === 'All') return buckets;
+    return buckets.filter((b) => b.id === selectedCat);
+  }, [buckets, selectedCat]);
+
+  if (buckets.length === 0) return null;
 
   return (
-    <div id="skills" className="ps-skills-matrix">
-      {grouped.map(({ group, items }) => (
-        <div key={group} className="ps-skill-group">
-          <h3>{group}</h3>
-          <div className="ps-skill-items">
-            {items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="ps-skill-tile"
-                onClick={() => onSelectTech && onSelectTech(item.name)}
-                title={
-                  item.projectCount > 0
-                    ? `Show ${item.projectCount} project${item.projectCount > 1 ? 's' : ''} using ${item.name}`
-                    : item.name
-                }
-              >
-                <TechIcon name={item.name} size={18} />
-                <span className="ps-skill-name">{item.name}</span>
-                {item.projectCount > 0 && (
-                  <span className="ps-skill-count">{item.projectCount}</span>
-                )}
-              </button>
-            ))}
-          </div>
+    <section id="skills" className="ts-wrap" aria-label="Technology Stack">
+      <div className="ts-head">
+        <div>
+          <span className="ts-eyebrow">TECH STACK</span>
+          <h3>Tools &amp; Technologies I Work With</h3>
         </div>
-      ))}
-    </div>
+
+        <div className="ts-filters" role="tablist" aria-label="Filter technology categories">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCat === 'All'}
+            className={`ts-filter-btn ${selectedCat === 'All' ? 'is-active' : ''}`}
+            onClick={() => setSelectedCat('All')}
+          >
+            All
+          </button>
+          {buckets.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedCat === b.id}
+              className={`ts-filter-btn ${selectedCat === b.id ? 'is-active' : ''}`}
+              onClick={() => setSelectedCat(b.id)}
+            >
+              {b.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={`ts-grid ${visibleBuckets.length === 1 ? 'is-single' : ''}`}>
+        {visibleBuckets.map((cat) => (
+          <article key={cat.id} className={`ts-card tone-${cat.tone}`}>
+            <div className="ts-card-head">
+              <span className="ts-cat-icon" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  dangerouslySetInnerHTML={{ __html: cat.icon }}
+                />
+              </span>
+              <h4>{cat.title}</h4>
+            </div>
+
+            <div className="ts-badges">
+              {cat.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="ts-badge"
+                  title={item.tip}
+                  onClick={() => onSelectTech && onSelectTech(item.name)}
+                >
+                  <TechIcon name={item.name} size={15} />
+                  <span>{item.name}</span>
+                </button>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 };
 
