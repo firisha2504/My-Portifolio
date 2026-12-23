@@ -19,6 +19,9 @@ async function ensureColumn(table, column, definition) {
  */
 async function ensureUpgradeSchema() {
   try {
+    // Independent About Me profile image (does not affect Hero profile_image)
+    await ensureColumn('profile', 'about_image', 'VARCHAR(500) NULL');
+
     // Projects case study & admin controls
     await ensureColumn('projects', 'slug', 'VARCHAR(180) NULL UNIQUE');
     await ensureColumn('projects', 'is_featured', 'BOOLEAN DEFAULT FALSE');

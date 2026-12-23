@@ -61,6 +61,8 @@ const AboutShowcase = ({ profile, siteSettings = {}, showHeader = true }) => {
   const name = profile?.name || 'Firomsa Abdi';
   const title = profile?.title || 'Full Stack Developer & Graphic Designer';
   const location = siteSettings.contact_location || '';
+  // Uses dedicated About Me image when set; falls back to existing Hero profile image
+  const aboutImage = profile?.about_image || profile?.profile_image || '';
 
   // Keep admin-managed bio editable while formatting nicely into readable paragraphs
   const bioParagraphs = profile?.bio
@@ -84,8 +86,8 @@ const AboutShowcase = ({ profile, siteSettings = {}, showHeader = true }) => {
         {/* Left: Modern Profile Card */}
         <aside className="ab-profile-card">
           <div className="ab-avatar-frame">
-            {profile?.profile_image ? (
-              <img src={profile.profile_image} alt={name} className="ab-avatar-img" loading="lazy" />
+            {aboutImage ? (
+              <img src={aboutImage} alt={name} className="ab-avatar-img" loading="lazy" />
             ) : (
               <div className="ab-avatar-fallback" aria-label={name}>
                 <FSLogo size={68} />

@@ -867,3 +867,219 @@ export const AvailabilityPanel = () => {
     </div>
   );
 };
+
+/* ==================== ABOUT ME IMAGE MANAGEMENT ==================== */
+const ABOUT_ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ABOUT_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export const AboutImageManager = () => {
+  const [currentAboutImage, setCurrentAboutImage] = useState('');
+  const [heroFallbackImage, setHeroFallbackImage] = useState('');
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState({ type: '', text: '' });
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  const load = async () => {
+    try {
+      const { data } = await API.get('/profile');
+      const p = data?.data || {};
+      setCurrentAboutImage(p.about_image || '');
+      setHeroFallbackImage(p.profile_image || '');
+    } catch (_) {}
+  };
+
+  useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = (e) => {
+    setNotice({ type: '', text: '' });
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ABOUT_ALLOWED_TYPES.includes(file.type)) {
+      setSelectedFile(null);
+      setPreviewUrl('');
+      setNotice({ type: 'error', text: 'Invalid file format. Please choose a JPG, JPEG, PNG, or WEBP image.' });
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > ABOUT_MAX_BYTES) {
+      setSelectedFile(null);
+      setPreviewUrl('');
+      setNotice({ type: 'error', text: 'File is too large. Maximum allowed size is 5 MB.' });
+      e.target.value = '';
+      return;
+    }
+
+    if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      setNotice({ type: 'error', text: 'Please select a new image before clicking Save / Update Image.' });
+      return;
+    }
+
+    setLoading(true);
+    setNotice({ type: '', text: '' });
+    try {
+      const fd = new FormData();
+      fd.append('about_image', selectedFile);
+      const { data } = await API.put('/profile/about-image', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setCurrentAboutImage(data.about_image || '');
+      setSelectedFile(null);
+      if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl('');
+      setNotice({ type: 'success', text: 'About Me image updated successfully. Your homepage hero image was not changed.' });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to upload About Me image. Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    setConfirmRemove(false);
+    setLoading(true);
+    setNotice({ type: '', text: '' });
+    try {
+      await API.delete('/profile/about-image');
+      setCurrentAboutImage('');
+      setSelectedFile(null);
+      if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl('');
+      setNotice({ type: 'success', text: 'Custom About Me image removed. About Me now falls back to your default profile image.' });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to remove About Me image.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const displayedImage = previewUrl || currentAboutImage || heroFallbackImage;
+
+  return (
+    <section className="recent-section" style={{ marginTop: '2.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+        <h2 style={{ margin: 0 }}>About Me Image Management</h2>
+        <span className={`adm-badge ${currentAboutImage ? 'adm-badge-cyan' : 'adm-badge-muted'}`}>
+          {currentAboutImage ? 'Custom About Image Active' : 'Using Default Hero Image'}
+        </span>
+      </div>
+      <p className="adm-muted" style={{ fontSize: '0.88rem', marginBottom: '1.25rem' }}>
+        Upload a dedicated portrait for the <strong>About Me</strong> section without modifying your homepage hero image. Accepted formats: JPG, JPEG, PNG, WEBP (max 5 MB).
+      </p>
+
+      {notice.text && (
+        <div className={`adm-inline-banner ${notice.type === 'error' ? 'is-error' : ''}`} role={notice.type === 'error' ? 'alert' : 'status'}>
+          {notice.text}
+        </div>
+      )}
+
+      <form onSubmit={handleSave} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
+        <div style={{ maxWidth: 240 }}>
+          <div style={{ width: '100%', aspectRatio: '4 / 4.4', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {displayedImage ? (
+              <img src={displayedImage} alt="About Me preview" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 18%' }} />
+            ) : (
+              <span className="adm-muted" style={{ fontSize: '0.84rem' }}>No image uploaded</span>
+            )}
+          </div>
+          <small className="adm-muted" style={{ display: 'block', marginTop: '0.5rem', fontSize: '0.76rem' }}>
+            {previewUrl ? 'Preview of new image (not saved yet)' : currentAboutImage ? 'Active About Me image' : 'Fallback: Homepage Hero image'}
+          </small>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <label htmlFor="about-image-file-input" style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+            Choose About Me Image
+          </label>
+          <input
+            id="about-image-file-input"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            disabled={loading}
+          />
+          {selectedFile && (
+            <small className="adm-muted" style={{ fontSize: '0.78rem' }}>
+              Selected: {selectedFile.name} ({(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)
+            </small>
+          )}
+
+          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
+            <button type="submit" className="btn-primary" disabled={loading || !selectedFile}>
+              {loading ? 'Saving...' : 'Save / Update Image'}
+            </button>
+
+            {previewUrl && (
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={loading}
+                onClick={() => {
+                  URL.revokeObjectURL(previewUrl);
+                  setPreviewUrl('');
+                  setSelectedFile(null);
+                }}
+              >
+                Cancel Selection
+              </button>
+            )}
+
+            {currentAboutImage && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setConfirmRemove(true)}
+                style={{
+                  background: 'transparent',
+                  color: '#f87171',
+                  border: '1px solid rgba(248, 113, 113, 0.45)',
+                  borderRadius: 8,
+                  padding: '0.6rem 1rem',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Remove Custom Image
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+
+      <Modal
+        isOpen={confirmRemove}
+        onClose={() => setConfirmRemove(false)}
+        type="confirm"
+        title="Remove About Me Image"
+        message="Remove your custom About Me image? Your About Me page will revert to your default Hero profile image. Your Hero image will not be affected."
+        confirmText="Remove"
+        onConfirm={handleRemove}
+      />
+    </section>
+  );
+};

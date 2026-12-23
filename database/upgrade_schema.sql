@@ -3,6 +3,8 @@
 -- Safe to run multiple times on MySQL 8+ (Clever Cloud / local MySQL)
 -- =================================================================
 
+-- Safe migration note: ensureSchema.js also auto-adds profile.about_image VARCHAR(500) NULL
+
 -- 1. Design Gallery Items (Logo, Branding, Posters, UI/UX, Ps, Ai)
 CREATE TABLE IF NOT EXISTS design_items (
   id INT PRIMARY KEY AUTO_INCREMENT,

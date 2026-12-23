@@ -13,6 +13,7 @@ import {
   FeaturedProjectsPanel,
   ResumeManagerPanel,
   AvailabilityPanel,
+  AboutImageManager,
 } from '../components/AdminContentManagers';
 import './Dashboard.css';
 
@@ -683,6 +684,9 @@ const ProfileManager = () => {
         onConfirm={modal.onConfirm}
         confirmText={modal.type === 'confirm' ? 'Remove' : 'OK'}
       />
+
+      {/* Separate About Me Image Management (does not modify Hero profile image) */}
+      <AboutImageManager />
     </div>
   );
 };
