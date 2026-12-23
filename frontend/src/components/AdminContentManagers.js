@@ -454,7 +454,21 @@ export const SiteSeoManager = () => {
       window.dispatchEvent(new CustomEvent('site-settings-updated', { detail: form }));
       setModal({ isOpen: true, type: 'success', title: 'Saved', message: 'Site settings, availability, and Open Graph metadata updated.' });
     } catch (err) {
-      setModal({ isOpen: true, type: 'error', title: 'Error', message: err.response?.data?.message || 'Failed to save settings. Previous saved values remain unchanged.' });
+      const status = err.response?.status;
+      const serverMsg = err.response?.data?.message;
+      let friendly = 'Failed to save settings. Previous saved values remain unchanged.';
+      if (serverMsg) {
+        friendly = serverMsg;
+      } else if (status === 404) {
+        friendly = 'Settings endpoint (/api/content/settings) returned 404. Please confirm your backend on Render has deployed the latest commit.';
+      } else if (status === 401 || status === 403) {
+        friendly = 'Your admin session is missing or expired. Please sign in again.';
+      } else if (!err.response) {
+        friendly = 'Could not reach the backend API. It may be waking up or blocked by CORS—please retry in a moment.';
+      } else {
+        friendly = `Failed to save settings (HTTP ${status}). Previous saved values remain unchanged.`;
+      }
+      setModal({ isOpen: true, type: 'error', title: 'Error', message: friendly });
     } finally {
       setSaving(false);
     }

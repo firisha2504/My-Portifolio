@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const cloudinary = require('../config/cloudinary');
+const ensureUpgradeSchema = require('../config/ensureSchema');
 
 function parseBool(val, defaultVal = true) {
   if (val === undefined || val === null || val === '') return defaultVal;
@@ -342,61 +343,74 @@ exports.updateSiteSettings = async (req, res, next) => {
       });
     }
 
-    const [existing] = await db.query('SELECT id FROM site_settings LIMIT 1');
-    if (existing.length === 0) {
-      await db.query(
-        `INSERT INTO site_settings
-         (stats_years, stats_projects, stats_clients, stats_technologies,
-          contact_location, contact_email, contact_phone,
-          social_github, social_linkedin, social_twitter,
-          availability_status, availability_note, seo_title, seo_description, seo_og_image)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          Number(stats_years) || 5,
-          Number(stats_projects) || 30,
-          Number(stats_clients) || 15,
-          Number(stats_technologies) || 10,
-          contact_location || null,
-          contact_email || null,
-          contact_phone || null,
-          social_github || null,
-          social_linkedin || null,
-          social_twitter || null,
-          safeAvail,
-          availability_note || null,
-          seo_title || null,
-          seo_description || null,
-          seo_og_image || null,
-        ]
-      );
-    } else {
-      await db.query(
-        `UPDATE site_settings
-         SET stats_years = ?, stats_projects = ?, stats_clients = ?, stats_technologies = ?,
-             contact_location = ?, contact_email = ?, contact_phone = ?,
-             social_github = ?, social_linkedin = ?, social_twitter = ?,
-             availability_status = ?, availability_note = ?,
-             seo_title = ?, seo_description = ?, seo_og_image = ?
-         WHERE id = ?`,
-        [
-          Number(stats_years) || 0,
-          Number(stats_projects) || 0,
-          Number(stats_clients) || 0,
-          Number(stats_technologies) || 0,
-          contact_location || null,
-          contact_email || null,
-          contact_phone || null,
-          social_github || null,
-          social_linkedin || null,
-          social_twitter || null,
-          safeAvail,
-          availability_note || null,
-          seo_title || null,
-          seo_description || null,
-          seo_og_image || null,
-          existing[0].id,
-        ]
-      );
+    const saveQuery = async () => {
+      const [existing] = await db.query('SELECT id FROM site_settings LIMIT 1');
+      if (existing.length === 0) {
+        await db.query(
+          `INSERT INTO site_settings
+           (stats_years, stats_projects, stats_clients, stats_technologies,
+            contact_location, contact_email, contact_phone,
+            social_github, social_linkedin, social_twitter,
+            availability_status, availability_note, seo_title, seo_description, seo_og_image)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            Number(stats_years) || 5,
+            Number(stats_projects) || 30,
+            Number(stats_clients) || 15,
+            Number(stats_technologies) || 10,
+            contact_location || null,
+            contact_email || null,
+            contact_phone || null,
+            social_github || null,
+            social_linkedin || null,
+            social_twitter || null,
+            safeAvail,
+            availability_note || null,
+            seo_title || null,
+            seo_description || null,
+            seo_og_image || null,
+          ]
+        );
+      } else {
+        await db.query(
+          `UPDATE site_settings
+           SET stats_years = ?, stats_projects = ?, stats_clients = ?, stats_technologies = ?,
+               contact_location = ?, contact_email = ?, contact_phone = ?,
+               social_github = ?, social_linkedin = ?, social_twitter = ?,
+               availability_status = ?, availability_note = ?,
+               seo_title = ?, seo_description = ?, seo_og_image = ?
+           WHERE id = ?`,
+          [
+            Number(stats_years) || 0,
+            Number(stats_projects) || 0,
+            Number(stats_clients) || 0,
+            Number(stats_technologies) || 0,
+            contact_location || null,
+            contact_email || null,
+            contact_phone || null,
+            social_github || null,
+            social_linkedin || null,
+            social_twitter || null,
+            safeAvail,
+            availability_note || null,
+            seo_title || null,
+            seo_description || null,
+            seo_og_image || null,
+            existing[0].id,
+          ]
+        );
+      }
+    };
+
+    try {
+      await saveQuery();
+    } catch (dbErr) {
+      if (dbErr.code === 'ER_NO_SUCH_TABLE' || dbErr.code === 'ER_BAD_FIELD_ERROR') {
+        await ensureUpgradeSchema();
+        await saveQuery();
+      } else {
+        throw dbErr;
+      }
     }
 
     res.json({ success: true, message: 'Site settings updated' });

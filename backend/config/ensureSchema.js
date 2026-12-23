@@ -33,7 +33,31 @@ async function ensureUpgradeSchema() {
     await ensureColumn('projects', 'seo_title', 'VARCHAR(180) NULL');
     await ensureColumn('projects', 'seo_description', 'VARCHAR(320) NULL');
 
-    // Site settings availability & SEO controls
+    // Ensure site_settings table exists before adding upgrade columns
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        stats_years INT DEFAULT 5,
+        stats_projects INT DEFAULT 30,
+        stats_clients INT DEFAULT 15,
+        stats_technologies INT DEFAULT 10,
+        contact_location VARCHAR(255) DEFAULT 'Ethiopia, DD',
+        contact_email VARCHAR(255) DEFAULT 'naniabdi2504@gmail.com',
+        contact_phone VARCHAR(50) DEFAULT '+251925045213',
+        social_github VARCHAR(255),
+        social_linkedin VARCHAR(255),
+        social_twitter VARCHAR(255),
+        availability_status VARCHAR(40) DEFAULT 'open_opportunities',
+        availability_note VARCHAR(200) NULL,
+        seo_title VARCHAR(180) NULL,
+        seo_description VARCHAR(320) NULL,
+        seo_og_image VARCHAR(500) NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Site settings availability & SEO controls (for pre-existing tables)
     await ensureColumn('site_settings', 'availability_status', "VARCHAR(40) DEFAULT 'open_opportunities'");
     await ensureColumn('site_settings', 'availability_note', 'VARCHAR(200) NULL');
     await ensureColumn('site_settings', 'seo_title', 'VARCHAR(180) NULL');
