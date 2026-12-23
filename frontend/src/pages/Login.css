@@ -378,3 +378,141 @@
     padding: 2rem 1.65rem;
   }
 }
+
+/* ============================================================
+   CENTERED AUTH CARD (Forgot Password & Reset Password)
+   Reuses exact Firomsa Admin Login design tokens
+   ============================================================ */
+.adm-auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  padding: 2.5rem 2.25rem;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 28px 70px rgba(2, 6, 20, 0.55),
+    0 0 0 1px rgba(0, 229, 255, 0.06),
+    0 0 42px rgba(0, 229, 255, 0.06);
+  animation: admCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="light"] .adm-auth-card {
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.1);
+}
+
+@keyframes admCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.adm-auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.adm-auth-icon-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 1.15rem;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--cyan);
+}
+
+.adm-auth-header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.adm-auth-header h1 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+.adm-auth-header p {
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.adm-alert-success {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  color: #34d399;
+}
+
+[data-theme="light"] .adm-alert-success {
+  color: #047857;
+}
+
+.adm-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.adm-back-link:hover {
+  color: var(--cyan);
+  transform: translateX(-2px);
+}
+
+.adm-auth-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.55rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+@media (max-width: 520px) {
+  .adm-auth-card {
+    width: 92%;
+    padding: 2rem 1.5rem;
+    border-radius: 18px;
+  }
+
+  .adm-auth-header h1 {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-auth-card {
+    animation: none;
+  }
+
+  .adm-spinner {
+    animation: none;
+  }
+}
