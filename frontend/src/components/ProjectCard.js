@@ -7,7 +7,7 @@ import { useReducedMotion } from '../utils/useReducedMotion';
 import { useInView } from '../utils/useInView';
 import './ProjectCard.css';
 
-const MAX_CARD_TECHS = 4;
+const MAX_CARD_TECHS = 3;
 const VIEW_MODE_KEY = 'fs_projects_view_mode';
 
 export function useProjectViewMode(defaultMode = 'grid') {
@@ -214,7 +214,7 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
                   onClick={() => trackEvent('live_demo_click', project.id, project.title)}
                 >
                   <ExternalIcon />
-                  <span>Live Demo</span>
+                  <span>Live</span>
                 </a>
               )}
               {project.github_link && (
@@ -226,7 +226,7 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
                   onClick={() => trackEvent('github_click', project.id, project.title)}
                 >
                   <GitHubIcon />
-                  <span>GitHub</span>
+                  <span>Code</span>
                 </a>
               )}
             </div>
@@ -434,7 +434,7 @@ export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, act
                   onClick={() => trackEvent('live_demo_click', project.id, project.title)}
                 >
                   <ExternalIcon />
-                  <span>Live Demo</span>
+                  <span>Live</span>
                 </a>
               )}
               {project.github_link && (
@@ -446,7 +446,7 @@ export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, act
                   onClick={() => trackEvent('github_click', project.id, project.title)}
                 >
                   <GitHubIcon />
-                  <span>GitHub</span>
+                  <span>Code</span>
                 </a>
               )}
             </div>
