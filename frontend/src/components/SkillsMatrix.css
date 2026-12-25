@@ -76,29 +76,24 @@
 }
 
 .ts-card {
-  padding: 1.35rem;
-  border-radius: 16px;
-  background: var(--bg-primary);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 1.2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  gap: 0.85rem;
+  transition: border-color 0.2s ease;
 }
 
 [data-theme="light"] .ts-card {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: var(--border);
 }
 
 .ts-card:hover {
-  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.36);
 }
-
-.ts-card.tone-cyan:hover { border-color: rgba(0, 229, 255, 0.45); }
-.ts-card.tone-blue:hover { border-color: rgba(59, 130, 246, 0.48); }
-.ts-card.tone-teal:hover { border-color: rgba(45, 212, 191, 0.48); }
-.ts-card.tone-gold:hover { border-color: rgba(255, 215, 0, 0.48); }
 
 .ts-card-head {
   display: flex;

@@ -1,5 +1,5 @@
 .projects {
-  padding: 5.5rem 0 6rem;
+  padding: 4.5rem 0 5rem;
   background-color: var(--bg-primary);
   min-height: 100vh;
 }
@@ -74,10 +74,9 @@
 }
 
 .tech-filter-chip.is-active {
-  background: rgba(0, 229, 255, 0.14);
+  background: var(--cyan-soft);
   border-color: var(--cyan);
   color: var(--cyan);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
 }
 
 .pagination {

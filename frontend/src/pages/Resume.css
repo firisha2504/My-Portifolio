@@ -4,7 +4,7 @@
    ============================================================ */
 
 .res-page {
-  padding: 5rem 0 6rem;
+  padding: 4.5rem 0 5rem;
   min-height: 100vh;
   background: var(--bg-primary);
 }
@@ -49,13 +49,12 @@
 }
 
 .res-header h1 {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: clamp(2.15rem, 4.2vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin: 0 0 0.45rem;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .res-subtitle {

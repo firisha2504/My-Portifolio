@@ -1,21 +1,24 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../utils/api';
 import { matchesTechFilter, TechIcon } from '../utils/techIcons';
 import { availabilityMeta } from '../utils/slug';
-import { trackEvent } from '../utils/analytics';
 import { usePageMeta } from '../utils/seo';
 import { useReducedMotion } from '../utils/useReducedMotion';
-import HeroCanvas from '../components/HeroCanvas';
 import FSLogo from '../components/FSLogo';
 import AboutShowcase from '../components/AboutShowcase';
 import AboutSplit from '../components/AboutSplit';
-import TechUniverse from '../components/TechUniverse';
 import SkillsMatrix from '../components/SkillsMatrix';
 import ServicesSection from '../components/ServicesSection';
 import TimelineSection from '../components/TimelineSection';
 import TestimonialsSection from '../components/TestimonialsSection';
-import ProjectCard, { FeaturedProjectCard, selectFeaturedProject } from '../components/ProjectCard';
+import ProjectCard, {
+  FeaturedProjectCard,
+  ProjectListItem,
+  ProjectViewToggle,
+  useProjectViewMode,
+  selectFeaturedProject,
+} from '../components/ProjectCard';
 import ProjectDetailModal from '../components/ProjectDetailModal';
 import GitHubShowcase from '../components/GitHubShowcase';
 import './Home.css';
@@ -63,12 +66,10 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
     },
   });
 
-  // Interactive upgrades
-  const [heroMouse, setHeroMouse] = useState({ x: 0.5, y: 0.5 });
-  const [avatarTilt, setAvatarTilt] = useState({ rx: 0, ry: 0 });
+  // UI state
   const [selectedTech, setSelectedTech] = useState('');
   const [activeProject, setActiveProject] = useState(null);
-  const heroRef = useRef(null);
+  const [viewMode, setViewMode] = useProjectViewMode('grid');
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -180,22 +181,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
     return filteredProjects.filter((p) => p.id !== featuredProject.id);
   }, [filteredProjects, featuredProject]);
 
-  const handleHeroMouseMove = (e) => {
-    if (prefersReduced || !heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setHeroMouse({ x, y });
-  };
-
-  const handleAvatarMove = (e) => {
-    if (prefersReduced) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setAvatarTilt({ rx: (0.5 - y) * 7, ry: (x - 0.5) * 8 });
-  };
-
   const handleContactSubmit = async (e) => {
     e.preventDefault();
 
@@ -238,34 +223,13 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
   const avail = availabilityMeta(siteSettings.availability_status);
 
-  const scrollToNext = (e) => {
-    e.preventDefault();
-    const aboutEl = document.getElementById('about');
-    if (aboutEl) {
-      aboutEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
     <div className="home-page">
-      {/* ===== PROFESSIONAL TWO-COLUMN HERO SECTION ===== */}
-      <section
-        id="hero"
-        ref={heroRef}
-        className="home"
-        onMouseMove={handleHeroMouseMove}
-        style={{
-          '--mx': `${heroMouse.x * 100}%`,
-          '--my': `${heroMouse.y * 100}%`,
-        }}
-      >
-        <div className="hero-subtle-grid" aria-hidden="true" />
-        <HeroCanvas mousePos={heroMouse} />
-        <div className="hero-spotlight" aria-hidden="true" />
-
+      {/* ===== CLEAN TWO-COLUMN HERO SECTION ===== */}
+      <section id="hero" className="home">
         <div className="hero-container">
           <div className="hero-grid">
-            {/* Left Column: Hierarchy, Roles, Stack & CTAs */}
+            {/* Left Column: Clear Hierarchy, Roles, Stack & Primary CTAs */}
             <div className="hero-content">
               <div className="hero-eyebrow-chip">
                 <span className="hero-status-dot" aria-hidden="true" />
@@ -275,14 +239,13 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
               <h1 className="hero-heading">
                 Hi, I'm{' '}
                 <span className="hero-name">
-                  {displayedName || (prefersReduced ? NAME : '')}
-                  <span className="name-cursor" aria-hidden="true">|</span>
+                  {displayedName || NAME}
                 </span>
               </h1>
 
               <div className="typewriter-wrapper" aria-live="polite">
                 <span className="typewriter-text">{displayed}</span>
-                <span className="typewriter-cursor" aria-hidden="true">|</span>
+                {!prefersReduced && <span className="typewriter-cursor" aria-hidden="true">|</span>}
               </div>
 
               <p className="hero-bio">
@@ -301,53 +264,20 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
               <div className="hero-buttons">
                 <a href="#projects" className="btn-primary hero-cta-primary">
-                  <span>View My Work</span>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
+                  <span>View Projects</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </a>
                 <a href="#contact" className="btn-secondary hero-cta-secondary">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                    <polyline points="22,6 12,13 2,6" />
-                  </svg>
-                  <span>Hire Me</span>
+                  <span>Contact Me</span>
                 </a>
-                {profile?.resume_link && (
-                  <a
-                    href={profile.resume_link}
-                    download="Firomsa-Abdi-Resume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-outline hero-cta-outline"
-                    onClick={() => trackEvent('resume_download', null, 'Hero CV Download')}
-                  >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                    </svg>
-                    <span>Download CV</span>
-                  </a>
-                )}
-                <Link to="/recruiter" className="btn-outline hero-cta-outline">
-                  <span>Recruiter View</span>
-                </Link>
               </div>
             </div>
 
-            {/* Right Column: Refined Rounded-Rectangle Portrait */}
+            {/* Right Column: Clean Portrait Image (no glow halos or rings) */}
             <div className="hero-visual">
-              <div className="hero-portrait-glow" aria-hidden="true" />
-              <div
-                className="hero-portrait-frame"
-                onMouseMove={handleAvatarMove}
-                onMouseLeave={() => setAvatarTilt({ rx: 0, ry: 0 })}
-                style={{
-                  transform: prefersReduced
-                    ? undefined
-                    : `perspective(1000px) rotateX(${avatarTilt.rx}deg) rotateY(${avatarTilt.ry}deg)`,
-                }}
-              >
-                <div className="hero-portrait-backing" aria-hidden="true" />
+              <div className="hero-portrait-frame">
                 <div className="hero-portrait-surface">
                   {profile?.profile_image ? (
                     <img
@@ -358,12 +288,11 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                     />
                   ) : (
                     <div className="hero-portrait-placeholder" aria-label={profile?.name || NAME}>
-                      <FSLogo size={88} />
+                      <FSLogo size={76} />
                       <span>{profile?.name || NAME}</span>
                       <small>Developer &amp; Designer</small>
                     </div>
                   )}
-                  <div className="hero-portrait-scrim" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -388,10 +317,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
             </div>
           </div>
         </div>
-
-        <a href="#about" onClick={scrollToNext} className="scroll-indicator" aria-label="Scroll to About section">
-          <div className="mouse" />
-        </a>
       </section>
 
       {/* ===== REDESIGNED ABOUT ME, DUAL-IDENTITY & TECH STACK ===== */}
@@ -423,16 +348,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
       {/* Services Section (renders when real services are published) */}
       <ServicesSection services={services} onRequestService={handleRequestService} />
 
-      {/* ===== PHASE 4: INTERACTIVE TECHNOLOGY UNIVERSE ===== */}
-      <TechUniverse
-        skills={skills}
-        projects={projects}
-        selectedTech={selectedTech}
-        onSelectTech={setSelectedTech}
-        onSelectProject={setActiveProject}
-      />
-
-      {/* ===== REDESIGNED PREMIUM PROJECTS GALLERY ===== */}
+      {/* ===== CLEAN PROJECTS GALLERY (Grid & List View) ===== */}
       <section id="projects" className="projects-section">
         <div className="pg-container">
           <div className="pg-header">
@@ -469,7 +385,14 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
             </p>
           ) : (
             <>
-              {featuredProject && (
+              <div className="pg-view-bar">
+                <span className="pg-view-count">
+                  Showing {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
+                </span>
+                <ProjectViewToggle value={viewMode} onChange={setViewMode} />
+              </div>
+
+              {viewMode === 'grid' && featuredProject && (
                 <FeaturedProjectCard
                   project={featuredProject}
                   isExplicit={isExplicitFeatured}
@@ -478,13 +401,26 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                 />
               )}
 
-              {galleryProjects.length > 0 && (
-                <div className="pg-grid">
-                  {galleryProjects.map((project, index) => (
-                    <ProjectCard
+              {viewMode === 'grid' ? (
+                galleryProjects.length > 0 && (
+                  <div className="pg-grid">
+                    {galleryProjects.map((project, index) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        index={index}
+                        onSelect={setActiveProject}
+                        activeFilter={selectedTech}
+                      />
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="pg-list">
+                  {filteredProjects.map((project) => (
+                    <ProjectListItem
                       key={project.id}
                       project={project}
-                      index={index}
                       onSelect={setActiveProject}
                       activeFilter={selectedTech}
                     />

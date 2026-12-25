@@ -106,9 +106,10 @@ function App() {
   const [cursorEnabled, setCursorEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem('fs_cursor_enabled');
-      return saved === null ? true : saved === '1';
+      // Default off for a clean, distraction-free reading experience
+      return saved === '1';
     } catch (_) {
-      return true;
+      return false;
     }
   });
 

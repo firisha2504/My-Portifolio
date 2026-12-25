@@ -3,7 +3,14 @@ import { useSearchParams, useLocation } from "react-router-dom";
 import API from "../utils/api";
 import { matchesTechFilter, TechIcon } from "../utils/techIcons";
 import { usePageMeta } from "../utils/seo";
-import ProjectCard, { FeaturedProjectCard, parseTechStack, selectFeaturedProject } from "../components/ProjectCard";
+import ProjectCard, {
+  FeaturedProjectCard,
+  ProjectListItem,
+  ProjectViewToggle,
+  useProjectViewMode,
+  parseTechStack,
+  selectFeaturedProject,
+} from "../components/ProjectCard";
 import ProjectDetailModal from "../components/ProjectDetailModal";
 import GitHubShowcase from "../components/GitHubShowcase";
 import "./Projects.css";
@@ -18,6 +25,7 @@ const Projects = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTech, setSelectedTech] = useState(searchParams.get("tech") || "");
   const [activeProject, setActiveProject] = useState(null);
+  const [viewMode, setViewMode] = useProjectViewMode("grid");
 
   usePageMeta({
     title: "Projects | Firomsa Abdi",
@@ -151,7 +159,15 @@ const Projects = () => {
           </div>
         ) : (
           <>
-            {featuredProject && (
+            <div className="pg-view-bar">
+              <span className="pg-view-count">
+                Showing {filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}
+                {selectedTech ? ` matching "${selectedTech}"` : ""}
+              </span>
+              <ProjectViewToggle value={viewMode} onChange={setViewMode} />
+            </div>
+
+            {viewMode === "grid" && featuredProject && (
               <FeaturedProjectCard
                 project={featuredProject}
                 isExplicit={isExplicitFeatured}
@@ -160,13 +176,26 @@ const Projects = () => {
               />
             )}
 
-            {galleryProjects.length > 0 && (
-              <div className="pg-grid">
-                {galleryProjects.map((project, index) => (
-                  <ProjectCard
+            {viewMode === "grid" ? (
+              galleryProjects.length > 0 && (
+                <div className="pg-grid">
+                  {galleryProjects.map((project, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                      onSelect={setActiveProject}
+                      activeFilter={selectedTech}
+                    />
+                  ))}
+                </div>
+              )
+            ) : (
+              <div className="pg-list">
+                {filteredProjects.map((project) => (
+                  <ProjectListItem
                     key={project.id}
                     project={project}
-                    index={index}
                     onSelect={setActiveProject}
                     activeFilter={selectedTech}
                   />

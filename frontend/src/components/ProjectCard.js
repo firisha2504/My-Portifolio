@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TechIcon } from '../utils/techIcons';
 import { getProjectPath } from '../utils/slug';
@@ -8,6 +8,61 @@ import { useInView } from '../utils/useInView';
 import './ProjectCard.css';
 
 const MAX_CARD_TECHS = 4;
+const VIEW_MODE_KEY = 'fs_projects_view_mode';
+
+export function useProjectViewMode(defaultMode = 'grid') {
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_KEY);
+      return saved === 'list' ? 'list' : defaultMode;
+    } catch {
+      return defaultMode;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_MODE_KEY, viewMode);
+    } catch {}
+  }, [viewMode]);
+
+  return [viewMode, setViewMode];
+}
+
+export const ProjectViewToggle = ({ value, onChange }) => (
+  <div className="pg-view-toggle" role="group" aria-label="Project layout view">
+    <button
+      type="button"
+      className={`pg-view-btn ${value === 'grid' ? 'is-active' : ''}`}
+      onClick={() => onChange('grid')}
+      aria-pressed={value === 'grid'}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+      <span>Grid View</span>
+    </button>
+    <button
+      type="button"
+      className={`pg-view-btn ${value === 'list' ? 'is-active' : ''}`}
+      onClick={() => onChange('list')}
+      aria-pressed={value === 'list'}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <circle cx="4" cy="6" r="1" fill="currentColor" />
+        <circle cx="4" cy="12" r="1" fill="currentColor" />
+        <circle cx="4" cy="18" r="1" fill="currentColor" />
+      </svg>
+      <span>List View</span>
+    </button>
+  </div>
+);
 
 /**
  * Splits a comma-separated tech stack string into unique trimmed labels.
@@ -22,7 +77,6 @@ export function parseTechStack(techStack = '') {
 /**
  * Deterministically picks the best candidate for the Featured showcase
  * based ONLY on real project data completeness (never arbitrary).
- * Honors an explicit `is_featured` / `featured` flag first if present.
  */
 export function selectFeaturedProject(projects = []) {
   if (!Array.isArray(projects) || projects.length < 2) {
@@ -48,7 +102,6 @@ export function selectFeaturedProject(projects = []) {
 
   let best = projects[0];
   let bestScore = scoreProject(best);
-
   for (let i = 1; i < projects.length; i++) {
     const s = scoreProject(projects[i]);
     if (s > bestScore) {
@@ -57,7 +110,6 @@ export function selectFeaturedProject(projects = []) {
     }
   }
 
-  // Only spotlight when the project has meaningful content (at least an image or links)
   if (!best.image_url && !best.live_link && !best.github_link) {
     return { featured: null, isExplicit: false };
   }
@@ -83,97 +135,51 @@ const ArrowRightIcon = () => (
   </svg>
 );
 
+/* ==================== GRID VIEW CARD ==================== */
 const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
-  const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
-  const [hovered, setHovered] = useState(false);
   const prefersReduced = useReducedMotion();
-  const [viewRef, inView] = useInView({ threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+  const [viewRef, inView] = useInView({ threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
   const techList = parseTechStack(project.tech_stack);
   const visibleTechs = techList.slice(0, MAX_CARD_TECHS);
   const extraCount = Math.max(0, techList.length - MAX_CARD_TECHS);
   const hiddenTechTitle = extraCount > 0 ? techList.slice(MAX_CARD_TECHS).join(', ') : '';
 
-  const handleMouseMove = (e) => {
-    if (prefersReduced || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    // Restrained, professional tilt (±4deg)
-    setTilt({
-      rx: (0.5 - y) * 6,
-      ry: (x - 0.5) * 7,
-      gx: x * 100,
-      gy: y * 100,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
-  };
-
   const handleOpen = () => {
     if (onSelect) onSelect(project);
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleOpen();
-    }
-  };
-
-  const delayMs = Math.min(index * 55, 300);
+  const delayMs = prefersReduced ? 0 : Math.min(index * 40, 200);
 
   return (
     <div
       ref={viewRef}
       className={`pg-card-shell ${inView || prefersReduced ? 'is-revealed' : ''}`}
-      style={{ transitionDelay: prefersReduced ? '0ms' : `${delayMs}ms` }}
+      style={{ transitionDelay: `${delayMs}ms` }}
     >
       <article
-        ref={cardRef}
-        className={`pg-card ${hovered ? 'is-hovered' : ''}`}
-        style={{
-          '--glow-x': `${tilt.gx}%`,
-          '--glow-y': `${tilt.gy}%`,
-          transform: prefersReduced
-            ? undefined
-            : hovered
-            ? `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-5px)`
-            : 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)',
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleMouseLeave}
+        className="pg-card"
         onClick={handleOpen}
-        onKeyDown={handleKeyDown}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpen();
+          }
+        }}
         role="button"
         tabIndex={0}
         aria-label={`View details for ${project.title}`}
       >
-        <div className="pg-card-spotlight" aria-hidden="true" />
-
-        {/* Consistent 16:10 Preview Thumbnail */}
         <div className="pg-card-media">
           {project.image_url ? (
-            <img
-              src={project.image_url}
-              alt={`${project.title} preview`}
-              loading="lazy"
-              decoding="async"
-            />
+            <img src={project.image_url} alt={`${project.title} preview`} loading="lazy" decoding="async" />
           ) : (
             <div className="pg-card-media-fallback" aria-hidden="true">
               <span>{'</>'}</span>
             </div>
           )}
-          <div className="pg-card-media-scrim" aria-hidden="true" />
         </div>
 
-        {/* Compact Card Body */}
         <div className="pg-card-body">
           <h3 className="pg-card-title">{project.title}</h3>
           <p className="pg-card-desc">{project.description}</p>
@@ -181,14 +187,9 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
           {techList.length > 0 && (
             <div className="pg-card-techs" aria-label="Technologies used">
               {visibleTechs.map((tech, i) => {
-                const isMatched =
-                  activeFilter && tech.toLowerCase().includes(activeFilter.toLowerCase());
+                const isMatched = activeFilter && tech.toLowerCase().includes(activeFilter.toLowerCase());
                 return (
-                  <span
-                    key={`${tech}-${i}`}
-                    className={`pg-tech-badge ${isMatched ? 'is-matched' : ''}`}
-                    style={{ '--badge-idx': i }}
-                  >
+                  <span key={`${tech}-${i}`} className={`pg-tech-badge ${isMatched ? 'is-matched' : ''}`}>
                     <TechIcon name={tech} size={12} />
                     <span>{tech}</span>
                   </span>
@@ -196,13 +197,12 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
               })}
               {extraCount > 0 && (
                 <span className="pg-tech-badge pg-tech-more" title={hiddenTechTitle}>
-                  +{extraCount} more
+                  +{extraCount}
                 </span>
               )}
             </div>
           )}
 
-          {/* Compact Uniform Action Row */}
           <div className="pg-card-actions" onClick={(e) => e.stopPropagation()}>
             <div className="pg-card-links-left">
               {project.live_link && (
@@ -226,11 +226,118 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
                   onClick={() => trackEvent('github_click', project.id, project.title)}
                 >
                   <GitHubIcon />
-                  <span>Source Code</span>
+                  <span>GitHub</span>
                 </a>
               )}
             </div>
 
+            <Link
+              to={getProjectPath(project)}
+              className="pg-btn pg-btn-details"
+              onClick={() => trackEvent('project_view', project.id, project.title)}
+            >
+              <span>Details</span>
+              <ArrowRightIcon />
+            </Link>
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+};
+
+/* ==================== VERTICAL LIST VIEW ROW ==================== */
+export const ProjectListItem = ({ project, onSelect, activeFilter = '' }) => {
+  const techList = parseTechStack(project.tech_stack);
+  const visibleTechs = techList.slice(0, 5);
+  const extraCount = Math.max(0, techList.length - 5);
+  const categoryLabel = project.category || (project.is_featured ? 'Featured' : project.role || techList[0] || '');
+
+  const handleOpen = () => {
+    if (onSelect) onSelect(project);
+  };
+
+  return (
+    <article
+      className="pg-list-item"
+      onClick={handleOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleOpen();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${project.title}`}
+    >
+      <div className="pg-list-media">
+        {project.image_url ? (
+          <img src={project.image_url} alt={`${project.title} preview`} loading="lazy" decoding="async" />
+        ) : (
+          <div className="pg-card-media-fallback" aria-hidden="true">
+            <span>{'</>'}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="pg-list-body">
+        <div className="pg-list-head">
+          <h3 className="pg-card-title">{project.title}</h3>
+          {categoryLabel && (
+            <span className={`pg-list-category ${project.is_featured ? 'is-featured' : ''}`}>
+              {categoryLabel}
+            </span>
+          )}
+        </div>
+
+        <p className="pg-list-desc">{project.description}</p>
+
+        <div className="pg-list-footer">
+          {techList.length > 0 && (
+            <div className="pg-card-techs pg-list-techs" aria-label="Technologies used">
+              {visibleTechs.map((tech, i) => {
+                const isMatched = activeFilter && tech.toLowerCase().includes(activeFilter.toLowerCase());
+                return (
+                  <span key={`${tech}-${i}`} className={`pg-tech-badge ${isMatched ? 'is-matched' : ''}`}>
+                    <TechIcon name={tech} size={12} />
+                    <span>{tech}</span>
+                  </span>
+                );
+              })}
+              {extraCount > 0 && (
+                <span className="pg-tech-badge pg-tech-more" title={techList.slice(5).join(', ')}>
+                  +{extraCount}
+                </span>
+              )}
+            </div>
+          )}
+
+          <div className="pg-list-actions" onClick={(e) => e.stopPropagation()}>
+            {project.live_link && (
+              <a
+                href={project.live_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-btn pg-btn-primary"
+                onClick={() => trackEvent('live_demo_click', project.id, project.title)}
+              >
+                <ExternalIcon />
+                <span>Live Demo</span>
+              </a>
+            )}
+            {project.github_link && (
+              <a
+                href={project.github_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-btn pg-btn-secondary"
+                onClick={() => trackEvent('github_click', project.id, project.title)}
+              >
+                <GitHubIcon />
+                <span>GitHub</span>
+              </a>
+            )}
             <Link
               to={getProjectPath(project)}
               className="pg-btn pg-btn-details"
@@ -241,54 +348,21 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
             </Link>
           </div>
         </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 };
 
+/* ==================== FEATURED PROJECT CARD ==================== */
 export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, activeFilter = '' }) => {
-  const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
-  const [hovered, setHovered] = useState(false);
   const prefersReduced = useReducedMotion();
-  const [viewRef, inView] = useInView({ threshold: 0.1 });
+  const [viewRef, inView] = useInView({ threshold: 0.08 });
 
   if (!project) return null;
 
   const techList = parseTechStack(project.tech_stack);
-  const maxFeaturedTechs = 5;
-  const visibleTechs = techList.slice(0, maxFeaturedTechs);
-  const extraCount = Math.max(0, techList.length - maxFeaturedTechs);
-  const hiddenTechTitle = extraCount > 0 ? techList.slice(maxFeaturedTechs).join(', ') : '';
-
-  // Extract genuine highlights from real description sentences (no invented claims)
-  const sentences = String(project.description || '')
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const leadParagraph = sentences[0] || project.description || '';
-  const highlights = Array.isArray(project.features) && project.features.length > 0
-    ? project.features.slice(0, 3)
-    : sentences.slice(1, 4);
-
-  const handleMouseMove = (e) => {
-    if (prefersReduced || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - y) * 3.2,
-      ry: (x - 0.5) * 3.8,
-      gx: x * 100,
-      gy: y * 100,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
-  };
+  const visibleTechs = techList.slice(0, 5);
+  const extraCount = Math.max(0, techList.length - 5);
 
   const handleOpen = () => {
     if (onSelect) onSelect(project);
@@ -300,20 +374,7 @@ export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, act
       className={`pg-card-shell pg-featured-shell ${inView || prefersReduced ? 'is-revealed' : ''}`}
     >
       <article
-        ref={cardRef}
-        className={`pg-featured-card ${hovered ? 'is-hovered' : ''}`}
-        style={{
-          '--glow-x': `${tilt.gx}%`,
-          '--glow-y': `${tilt.gy}%`,
-          transform: prefersReduced
-            ? undefined
-            : hovered
-            ? `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-4px)`
-            : 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0)',
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleMouseLeave}
+        className="pg-featured-card"
         onClick={handleOpen}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -325,62 +386,38 @@ export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, act
         tabIndex={0}
         aria-label={`View featured project ${project.title}`}
       >
-        <div className="pg-card-spotlight" aria-hidden="true" />
-
-        {/* Larger Preview Media */}
         <div className="pg-featured-media">
           {project.image_url ? (
-            <img
-              src={project.image_url}
-              alt={`${project.title} showcase`}
-              loading="lazy"
-              decoding="async"
-            />
+            <img src={project.image_url} alt={`${project.title} showcase`} loading="lazy" decoding="async" />
           ) : (
             <div className="pg-card-media-fallback" aria-hidden="true">
               <span>{'</>'}</span>
             </div>
           )}
-          <div className="pg-featured-media-scrim" aria-hidden="true" />
         </div>
 
-        {/* Rich Featured Content */}
         <div className="pg-featured-body">
           <div className="pg-featured-eyebrow">
-            <span className="pg-featured-dot" aria-hidden="true" />
             <span>{isExplicit ? 'Featured Project' : 'Spotlight Project'}</span>
           </div>
 
           <h3 className="pg-featured-title">{project.title}</h3>
-          <p className="pg-featured-desc">{leadParagraph}</p>
-
-          {highlights.length > 0 && (
-            <ul className="pg-featured-highlights">
-              {highlights.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          )}
+          <p className="pg-featured-desc">{project.description}</p>
 
           {techList.length > 0 && (
             <div className="pg-card-techs pg-featured-techs" aria-label="Technologies used">
               {visibleTechs.map((tech, i) => {
-                const isMatched =
-                  activeFilter && tech.toLowerCase().includes(activeFilter.toLowerCase());
+                const isMatched = activeFilter && tech.toLowerCase().includes(activeFilter.toLowerCase());
                 return (
-                  <span
-                    key={`${tech}-${i}`}
-                    className={`pg-tech-badge ${isMatched ? 'is-matched' : ''}`}
-                    style={{ '--badge-idx': i }}
-                  >
+                  <span key={`${tech}-${i}`} className={`pg-tech-badge ${isMatched ? 'is-matched' : ''}`}>
                     <TechIcon name={tech} size={13} />
                     <span>{tech}</span>
                   </span>
                 );
               })}
               {extraCount > 0 && (
-                <span className="pg-tech-badge pg-tech-more" title={hiddenTechTitle}>
-                  +{extraCount} more
+                <span className="pg-tech-badge pg-tech-more" title={techList.slice(5).join(', ')}>
+                  +{extraCount}
                 </span>
               )}
             </div>

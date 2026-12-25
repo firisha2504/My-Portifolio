@@ -1,338 +1,99 @@
-/* ============================================================
-   DUAL-IDENTITY SHOWCASE (Developer / Dual Craft / Designer)
-   ============================================================ */
+/* Simplified two-column Developer & Designer summary */
 
-.ds-wrap {
-  margin: 0 0 3.5rem;
-}
-
-/* Segmented Switcher with Animated Indicator */
-.ds-switcher {
-  position: relative;
+.ds-simple-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  max-width: 390px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--bg-primary);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  margin: 0 auto 1.4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0 0 2.5rem;
 }
 
-[data-theme="light"] .ds-switcher {
-  background: #f1f5f9;
+.ds-simple-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  transition: border-color 0.2s ease;
 }
 
-.ds-slider {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 3);
-  height: calc(100% - 8px);
-  border-radius: 999px;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
-  z-index: 0;
+.ds-simple-card:hover {
+  border-color: rgba(148, 163, 184, 0.36);
 }
 
-.ds-slider.tone-developer {
-  background: rgba(0, 229, 255, 0.18);
-  border: 1px solid rgba(0, 229, 255, 0.45);
+.ds-simple-head {
+  margin-bottom: 0.6rem;
 }
 
-.ds-slider.tone-both {
-  background: linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(255, 215, 0, 0.18));
-  border: 1px solid rgba(148, 163, 184, 0.38);
-}
-
-.ds-slider.tone-designer {
-  background: rgba(255, 215, 0, 0.18);
-  border: 1px solid rgba(255, 215, 0, 0.5);
-}
-
-.ds-tab {
-  position: relative;
-  z-index: 1;
-  padding: 0.52rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
+.ds-simple-tag {
+  display: inline-block;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  cursor: pointer;
-  transition: color 0.22s ease;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.55rem;
 }
 
-.ds-tab.is-active {
+.ds-simple-tag.is-cyan {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+}
+
+.ds-simple-tag.is-gold {
+  color: var(--accent);
+  background: rgba(229, 193, 88, 0.12);
+}
+
+.ds-simple-head h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
   color: var(--text-primary);
 }
 
-.ds-tab:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
-
-.ds-dual-tagline {
-  text-align: center;
-  max-width: 620px;
-  margin: 0 auto 1.65rem;
-  font-size: 0.96rem;
-  font-weight: 500;
+.ds-simple-lead {
+  font-size: 0.9rem;
+  line-height: 1.58;
   color: var(--text-secondary);
+  margin: 0 0 0.95rem;
 }
 
-/* Panels Layout */
-.ds-grid {
-  display: grid;
-  gap: 1.25rem;
-  align-items: stretch;
-}
-
-.ds-wrap.mode-both .ds-grid {
-  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
-}
-
-.ds-wrap.mode-developer .ds-grid,
-.ds-wrap.mode-designer .ds-grid {
-  grid-template-columns: 1fr;
-  max-width: 860px;
-  margin: 0 auto;
-}
-
-.ds-wrap.mode-developer .ds-des,
-.ds-wrap.mode-designer .ds-dev {
-  display: none;
-}
-
-/* Connection Bridge */
-.ds-bridge {
+.ds-simple-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 0.5rem;
 }
 
-.ds-bridge-line {
-  width: 1px;
-  flex: 1;
-  background: linear-gradient(to bottom, rgba(0, 229, 255, 0.35), rgba(255, 215, 0, 0.35));
+.ds-simple-list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
-.ds-bridge-core {
-  width: 30px;
-  height: 30px;
+.ds-simple-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(255, 215, 0, 0.2));
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: var(--text-primary);
+  background: var(--cyan);
 }
 
-/* Individual Showcase Panel */
-.ds-panel {
-  position: relative;
-  overflow: hidden;
-  padding: 1.85rem;
-  border-radius: 20px;
-  background: var(--bg-primary);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
-  animation: dsPanelIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+.ds-simple-list.is-gold li::before {
+  background: var(--accent);
 }
 
-[data-theme="light"] .ds-panel {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-@keyframes dsPanelIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.ds-dev:hover {
-  border-color: rgba(0, 229, 255, 0.45);
-  box-shadow: 0 14px 36px rgba(0, 229, 255, 0.08);
-}
-
-.ds-des:hover {
-  border-color: rgba(255, 215, 0, 0.48);
-  box-shadow: 0 14px 36px rgba(255, 215, 0, 0.07);
-}
-
-/* Subtle Decorative Background Motifs */
-.ds-bg-pattern {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.45;
-}
-
-.dev-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
-  background-size: 36px 36px;
-  -webkit-mask-image: radial-gradient(circle at 88% 14%, #000 0%, transparent 56%);
-  mask-image: radial-gradient(circle at 88% 14%, #000 0%, transparent 56%);
-}
-
-.des-bezier svg {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 210px;
-  height: auto;
-  opacity: 0.55;
-}
-
-.ds-panel-head {
-  position: relative;
-  z-index: 2;
-  margin-bottom: 1.4rem;
-}
-
-.ds-pill {
-  display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 0.24rem 0.72rem;
-  border-radius: 999px;
-  margin-bottom: 0.7rem;
-}
-
-.ds-pill.cyan {
-  background: rgba(0, 229, 255, 0.12);
-  border: 1px solid rgba(0, 229, 255, 0.34);
-  color: var(--cyan);
-}
-
-.ds-pill.gold {
-  background: rgba(255, 215, 0, 0.12);
-  border: 1px solid rgba(255, 215, 0, 0.4);
-  color: var(--accent);
-}
-
-.ds-panel-head h3 {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0 0 0.3rem;
-}
-
-.ds-panel-head p {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-/* Capabilities Grid */
-.ds-cap-grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.ds-cap-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.68rem;
-  padding: 0.75rem;
-  border-radius: 12px;
-  background: rgba(15, 23, 42, 0.36);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-[data-theme="light"] .ds-cap-item {
-  background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.08);
-}
-
-.ds-cap-item:hover {
-  transform: translateY(-2px);
-}
-
-.ds-dev .ds-cap-item:hover { border-color: rgba(0, 229, 255, 0.38); }
-.ds-des .ds-cap-item:hover { border-color: rgba(255, 215, 0, 0.42); }
-
-.ds-cap-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.ds-cap-icon.cyan {
-  background: rgba(0, 229, 255, 0.1);
-  color: var(--cyan);
-}
-
-.ds-cap-icon.gold {
-  background: rgba(255, 215, 0, 0.12);
-  color: var(--accent);
-}
-
-.ds-cap-item strong {
-  display: block;
-  font-size: 0.86rem;
-  color: var(--text-primary);
-  margin-bottom: 0.15rem;
-}
-
-.ds-cap-item span {
-  display: block;
-  font-size: 0.76rem;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .ds-wrap.mode-both .ds-grid {
+@media (max-width: 768px) {
+  .ds-simple-grid {
     grid-template-columns: 1fr;
   }
 
-  .ds-bridge {
-    flex-direction: row;
-    height: 30px;
-  }
-
-  .ds-bridge-line {
-    height: 1px;
-    width: auto;
-    background: linear-gradient(to right, rgba(0, 229, 255, 0.35), rgba(255, 215, 0, 0.35));
-  }
-}
-
-@media (max-width: 640px) {
-  .ds-panel {
-    padding: 1.3rem;
-  }
-
-  .ds-cap-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-slider,
-  .ds-panel {
-    transition: none;
-    animation: none;
+  .ds-simple-card {
+    padding: 1.25rem;
   }
 }

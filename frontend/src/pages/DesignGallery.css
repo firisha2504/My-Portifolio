@@ -1,5 +1,5 @@
 .dg-page {
-  padding: 5.5rem 0 6rem;
+  padding: 4.5rem 0 5rem;
   min-height: 100vh;
   background: var(--bg-primary);
 }
@@ -52,9 +52,8 @@
 }
 
 .dg-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 16px 36px rgba(2, 8, 23, 0.45);
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
 .dg-media {
