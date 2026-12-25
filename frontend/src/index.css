@@ -42,8 +42,8 @@
 [data-theme="light"] {
   --bg-primary: #ffffff;
   --bg-secondary: #fafafa;
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --bg-elevated: rgba(244, 244, 245, 0.92);
+  --bg-card: rgba(255, 255, 255, 0.84);
+  --bg-elevated: rgba(244, 244, 245, 0.88);
   --text-primary: #09090b;
   --text-secondary: #52525b;
   --text-muted: #71717a;
@@ -110,16 +110,16 @@ body::after {
 }
 
 [data-theme="light"] body::before {
-  opacity: 0.14;
-  filter: invert(1) grayscale(1);
+  opacity: 0.62;
+  filter: invert(1) grayscale(1) contrast(1.06);
 }
 
 [data-theme="light"] body::after {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(250, 250, 250, 0.9) 50%,
-    rgba(255, 255, 255, 0.94) 100%
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(250, 250, 250, 0.42) 50%,
+    rgba(255, 255, 255, 0.56) 100%
   );
 }
 
