@@ -17,6 +17,7 @@ import TimelineSection from '../components/TimelineSection';
 import TestimonialsSection from '../components/TestimonialsSection';
 import ProjectCard, { FeaturedProjectCard, selectFeaturedProject } from '../components/ProjectCard';
 import ProjectDetailModal from '../components/ProjectDetailModal';
+import GitHubShowcase from '../components/GitHubShowcase';
 import './Home.css';
 
 const roles = [
@@ -499,6 +500,9 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
           </div>
         </div>
       </section>
+
+      {/* Live Public GitHub Repositories Showcase */}
+      <GitHubShowcase id="github" limit={6} showViewAllPageLink />
 
       {/* Genuine Client Testimonials (renders only when published items exist) */}
       <TestimonialsSection testimonials={testimonials} />

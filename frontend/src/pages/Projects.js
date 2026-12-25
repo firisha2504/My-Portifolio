@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useLocation } from "react-router-dom";
 import API from "../utils/api";
 import { matchesTechFilter, TechIcon } from "../utils/techIcons";
 import { usePageMeta } from "../utils/seo";
 import ProjectCard, { FeaturedProjectCard, parseTechStack, selectFeaturedProject } from "../components/ProjectCard";
 import ProjectDetailModal from "../components/ProjectDetailModal";
+import GitHubShowcase from "../components/GitHubShowcase";
 import "./Projects.css";
 
 const Projects = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -38,6 +40,14 @@ const Projects = () => {
   useEffect(() => {
     fetchProjects();
   }, [fetchProjects]);
+
+  // Support deep linking to /projects#github after projects finish loading
+  useEffect(() => {
+    if (!loading && location.hash === "#github") {
+      const target = document.getElementById("github");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [loading, location.hash]);
 
   const availableTechs = useMemo(() => {
     const set = new Set();
@@ -186,6 +196,9 @@ const Projects = () => {
           </div>
         )}
       </div>
+
+      {/* Separate GitHub-synchronized repository showcase */}
+      <GitHubShowcase id="github" limit={24} />
 
       <ProjectDetailModal
         project={activeProject}

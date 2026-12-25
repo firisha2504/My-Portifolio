@@ -140,6 +140,38 @@ async function ensureUpgradeSchema() {
       )
     `);
 
+    // GitHub integration settings (single-row config, persisted in MySQL)
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS github_settings (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        username VARCHAR(100) NOT NULL DEFAULT 'firisha2504',
+        enabled BOOLEAN DEFAULT TRUE,
+        auto_sync BOOLEAN DEFAULT TRUE,
+        include_forks BOOLEAN DEFAULT FALSE,
+        include_archived BOOLEAN DEFAULT FALSE,
+        max_repos INT DEFAULT 12,
+        last_synced_at TIMESTAMP NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Per-repository portfolio overrides (featured, hidden, custom description, cover image, order)
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS github_repo_overrides (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        repo_name VARCHAR(150) NOT NULL UNIQUE,
+        repo_full_name VARCHAR(255) NULL,
+        is_featured BOOLEAN DEFAULT FALSE,
+        is_hidden BOOLEAN DEFAULT FALSE,
+        custom_description TEXT NULL,
+        cover_image_url VARCHAR(500) NULL,
+        display_order INT DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
     console.log('[schema] Upgrade schema verified.');
   } catch (err) {
     console.warn('[schema] Skipped auto-migration:', err.message);

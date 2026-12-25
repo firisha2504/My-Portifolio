@@ -1,0 +1,305 @@
+.gha-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gha-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gha-btn-sync {
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.gha-btn-sm {
+  padding: 0.45rem 0.95rem !important;
+  font-size: 0.84rem !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+}
+
+.gha-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.42rem 0.78rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.gha-btn-ghost:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.gha-btn-ghost.gha-danger:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.gha-warning {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  color: var(--accent);
+  font-size: 0.88rem;
+}
+
+.gha-settings-card {
+  margin-top: 0.5rem;
+}
+
+.gha-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.gha-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.gha-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.gha-field input,
+.gha-field textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.gha-field input:focus,
+.gha-field textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.gha-switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.15rem;
+}
+
+.gha-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.gha-switch input {
+  width: auto;
+  accent-color: var(--cyan);
+}
+
+.gha-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gha-filter-row {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.gha-filter-input,
+.gha-filter-select {
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.gha-repo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.gha-repo-card {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.gha-repo-card.is-featured {
+  border-color: rgba(255, 215, 0, 0.45);
+}
+
+.gha-repo-card.is-hidden {
+  opacity: 0.72;
+}
+
+.gha-repo-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.95rem 1.05rem;
+  flex-wrap: wrap;
+}
+
+.gha-repo-thumb {
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.gha-repo-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.gha-repo-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.gha-repo-heading a {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.98rem;
+}
+
+.gha-repo-heading a:hover {
+  color: var(--cyan);
+}
+
+.gha-badge-yellow {
+  background: rgba(255, 215, 0, 0.16);
+  color: var(--accent);
+}
+
+.gha-repo-desc {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.gha-repo-stats {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.gha-repo-quick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.gha-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.62rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.gha-toggle-chip input {
+  width: auto;
+  accent-color: var(--cyan);
+}
+
+.gha-repo-editor {
+  padding: 1rem 1.05rem;
+  border-top: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.gha-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gha-cover-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.gha-cover-controls input[type='url'] {
+  flex: 1;
+}
+
+.gha-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.62rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: var(--cyan);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gha-editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .gha-settings-grid,
+  .gha-switches,
+  .gha-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gha-cover-controls {
+    flex-wrap: wrap;
+  }
+}

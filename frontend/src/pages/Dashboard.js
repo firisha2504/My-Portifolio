@@ -15,6 +15,7 @@ import {
   AvailabilityPanel,
   AboutImageManager,
 } from '../components/AdminContentManagers';
+import GitHubAdminManager from '../components/GitHubAdminManager';
 import './Dashboard.css';
 
 const PAGE_TITLES = {
@@ -22,6 +23,7 @@ const PAGE_TITLES = {
   '/dashboard/analytics': 'Analytics',
   '/dashboard/projects': 'Projects',
   '/dashboard/featured': 'Featured Projects',
+  '/dashboard/github': 'GitHub Integration',
   '/dashboard/designs': 'Graphic Design Gallery',
   '/dashboard/skills': 'Technologies',
   '/dashboard/resume': 'Resume / CV',
@@ -100,6 +102,9 @@ const Dashboard = ({ theme, toggleTheme }) => {
           </Link>
           <Link to="/dashboard/featured" onClick={closeMobile} className={isExactOrSub('/dashboard/featured') ? 'active' : ''}>
             Featured Projects
+          </Link>
+          <Link to="/dashboard/github" onClick={closeMobile} className={isExactOrSub('/dashboard/github') ? 'active' : ''}>
+            GitHub Integration
           </Link>
           <Link to="/dashboard/designs" onClick={closeMobile} className={isExactOrSub('/dashboard/designs') ? 'active' : ''}>
             Graphic Design Gallery
@@ -211,6 +216,7 @@ const Dashboard = ({ theme, toggleTheme }) => {
             <Route path="/profile" element={<ProfileManager />} />
             <Route path="/projects" element={<ProjectsManager />} />
             <Route path="/featured" element={<FeaturedProjectsPanel />} />
+            <Route path="/github" element={<GitHubAdminManager />} />
             <Route path="/skills" element={<SkillsManager />} />
             <Route path="/contacts" element={<ContactsManager />} />
             <Route path="/designs" element={<DesignsManager />} />
@@ -720,9 +726,16 @@ const ProjectsManager = () => {
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [githubRepos, setGithubRepos] = useState([]);
 
   useEffect(() => {
     fetchProjects();
+    API.get('/github/admin/overview')
+      .then((res) => {
+        const list = res.data?.data?.repos || [];
+        if (Array.isArray(list)) setGithubRepos(list);
+      })
+      .catch(() => {});
   }, []);
 
   const fetchProjects = async () => {
@@ -981,6 +994,34 @@ const ProjectsManager = () => {
             value={formData.tech_stack}
             onChange={handleChange}
           />
+          {githubRepos.length > 0 && (
+            <select
+              aria-label="Link to GitHub repository"
+              value={
+                githubRepos.find((r) => r.html_url === formData.github_link)?.html_url || ''
+              }
+              onChange={(e) => {
+                if (e.target.value) {
+                  setFormData((prev) => ({ ...prev, github_link: e.target.value }));
+                }
+              }}
+              style={{
+                padding: '0.72rem 0.9rem',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-secondary)',
+                color: 'var(--text-primary)',
+                fontSize: '0.92rem',
+              }}
+            >
+              <option value="">Link to a synced GitHub repo (optional)...</option>
+              {githubRepos.map((repo) => (
+                <option key={repo.id || repo.name} value={repo.html_url}>
+                  {repo.name} {repo.language ? `(${repo.language})` : ''}
+                </option>
+              ))}
+            </select>
+          )}
           <input
             type="url"
             name="github_link"

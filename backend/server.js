@@ -10,6 +10,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const skillRoutes = require('./routes/skillRoutes');
 const contentRoutes = require('./routes/contentRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const githubRoutes = require('./routes/githubRoutes');
 const ensureUpgradeSchema = require('./config/ensureSchema');
 const errorHandler = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/security');
@@ -39,6 +40,7 @@ app.use('/api/contacts', contactRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/github', githubRoutes);
 
 // Error handler
 app.use(errorHandler);
