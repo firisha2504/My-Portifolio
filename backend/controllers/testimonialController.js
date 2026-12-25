@@ -166,34 +166,38 @@ async function fetchReactionAggregates(ids = [], visitorHash = null) {
   const viewerMap = new Map();
   if (!ids.length) return { reactionMap, viewerMap };
 
-  const [countRows] = await db.query(
-    `SELECT testimonial_id, reaction_type, COUNT(*) AS cnt
-     FROM testimonial_reactions
-     WHERE testimonial_id IN (?)
-     GROUP BY testimonial_id, reaction_type`,
-    [ids]
-  );
-
-  countRows.forEach((r) => {
-    if (!reactionMap.has(r.testimonial_id)) {
-      reactionMap.set(r.testimonial_id, emptyReactionCounts());
-    }
-    const entry = reactionMap.get(r.testimonial_id);
-    if (r.reaction_type in entry) {
-      const c = Number(r.cnt) || 0;
-      entry[r.reaction_type] = c;
-      entry.total += c;
-    }
-  });
-
-  if (visitorHash) {
-    const [myRows] = await db.query(
-      `SELECT testimonial_id, reaction_type
+  try {
+    const [countRows] = await db.query(
+      `SELECT testimonial_id, reaction_type, COUNT(*) AS cnt
        FROM testimonial_reactions
-       WHERE testimonial_id IN (?) AND visitor_identifier_hash = ?`,
-      [ids, visitorHash]
+       WHERE testimonial_id IN (?)
+       GROUP BY testimonial_id, reaction_type`,
+      [ids]
     );
-    myRows.forEach((r) => viewerMap.set(r.testimonial_id, r.reaction_type));
+
+    countRows.forEach((r) => {
+      if (!reactionMap.has(r.testimonial_id)) {
+        reactionMap.set(r.testimonial_id, emptyReactionCounts());
+      }
+      const entry = reactionMap.get(r.testimonial_id);
+      if (r.reaction_type in entry) {
+        const c = Number(r.cnt) || 0;
+        entry[r.reaction_type] = c;
+        entry.total += c;
+      }
+    });
+
+    if (visitorHash) {
+      const [myRows] = await db.query(
+        `SELECT testimonial_id, reaction_type
+         FROM testimonial_reactions
+         WHERE testimonial_id IN (?) AND visitor_identifier_hash = ?`,
+        [ids, visitorHash]
+      );
+      myRows.forEach((r) => viewerMap.set(r.testimonial_id, r.reaction_type));
+    }
+  } catch (err) {
+    console.warn('[testimonials] Could not load reaction aggregates:', err.code || err.message);
   }
 
   return { reactionMap, viewerMap };
@@ -217,7 +221,7 @@ exports.getPublicTestimonials = async (req, res, next) => {
       const [countRows] = await db.query(
         `SELECT COUNT(*) AS total
          FROM testimonials
-         WHERE status = 'APPROVED' AND published = TRUE`
+         WHERE COALESCE(status, 'APPROVED') = 'APPROVED' AND COALESCE(published, TRUE) = TRUE`
       );
       const total = Number(countRows[0]?.total || 0);
 
@@ -225,7 +229,7 @@ exports.getPublicTestimonials = async (req, res, next) => {
         `SELECT id, name, role, company, quote, project_title, photo_url, rating,
                 status, is_featured, created_by, published, approved_at, created_at, updated_at
          FROM testimonials
-         WHERE status = 'APPROVED' AND published = TRUE
+         WHERE COALESCE(status, 'APPROVED') = 'APPROVED' AND COALESCE(published, TRUE) = TRUE
          ORDER BY COALESCE(is_featured, FALSE) DESC, COALESCE(approved_at, created_at) DESC, id DESC
          LIMIT ? OFFSET ?`,
         [limit, offset]
@@ -252,6 +256,7 @@ exports.getPublicTestimonials = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error('[testimonials] removeReaction failed:', error.code || error.message);
     next(error);
   }
 };
@@ -406,6 +411,7 @@ exports.toggleReaction = async (req, res, next) => {
 
     res.json({ success: true, data: payload });
   } catch (error) {
+    console.error('[testimonials] toggleReaction failed:', error.code || error.message);
     next(error);
   }
 };
@@ -440,6 +446,7 @@ exports.removeReaction = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error('[testimonials] removeReaction failed:', error.code || error.message);
     next(error);
   }
 };
@@ -496,6 +503,7 @@ exports.adminListTestimonials = async (req, res, next) => {
 
     res.json({ success: true, stats: result.stats, data: result.data });
   } catch (error) {
+    console.error('[testimonials] adminListTestimonials failed:', error.code || error.message);
     next(error);
   }
 };
@@ -519,6 +527,7 @@ exports.adminGetTestimonial = async (req, res, next) => {
     }
     res.json({ success: true, data: item });
   } catch (error) {
+    console.error('[testimonials] adminGetTestimonial failed:', error.code || error.message);
     next(error);
   }
 };
@@ -686,6 +695,7 @@ exports.adminUpdateStatus = async (req, res, next) => {
 
     res.json({ success: true, message: `Status updated to ${status}.`, data: { id, status, published } });
   } catch (error) {
+    console.error('[testimonials] adminUpdateStatus failed:', error.code || error.message);
     next(error);
   }
 };
@@ -716,6 +726,7 @@ exports.adminUpdateFeatured = async (req, res, next) => {
       data: { id, is_featured: isFeatured },
     });
   } catch (error) {
+    console.error('[testimonials] adminUpdateFeatured failed:', error.code || error.message);
     next(error);
   }
 };
@@ -738,6 +749,7 @@ exports.adminDeleteTestimonial = async (req, res, next) => {
 
     res.json({ success: true, message: 'Testimonial deleted.' });
   } catch (error) {
+    console.error('[testimonials] adminDeleteTestimonial failed:', error.code || error.message);
     next(error);
   }
 };

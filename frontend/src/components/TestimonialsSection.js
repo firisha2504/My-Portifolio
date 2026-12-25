@@ -355,8 +355,17 @@ const TestimonialsSection = () => {
       const list = Array.isArray(data?.data) ? data.data : [];
       setItems((prev) => (append ? [...prev, ...list] : list));
       setPagination(data?.pagination || { page, hasMore: false, total: list.length });
-    } catch {
-      if (!append) setError('Unable to load testimonials right now.');
+    } catch (err) {
+      console.error(
+        '[Testimonials] Failed to load public testimonials:',
+        err.response?.status || 'NETWORK/CORS',
+        err.response?.data || err.message
+      );
+      if (!append) {
+        setError(
+          err.response?.data?.message || 'Unable to load testimonials right now.'
+        );
+      }
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -389,8 +398,12 @@ const TestimonialsSection = () => {
           )
         );
       }
-    } catch {
-      // Quietly fail without corrupting authoritative counts
+    } catch (err) {
+      console.error(
+        '[Testimonials] Failed to update reaction:',
+        err.response?.status || 'NETWORK/CORS',
+        err.response?.data || err.message
+      );
     } finally {
       setReactingId(null);
     }
