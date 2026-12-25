@@ -4,6 +4,7 @@ import API from '../utils/api';
 import AboutShowcase from '../components/AboutShowcase';
 import AboutSplit from '../components/AboutSplit';
 import SkillsMatrix from '../components/SkillsMatrix';
+import TimelineSection from '../components/TimelineSection';
 import { usePageMeta } from '../utils/seo';
 import './About.css';
 
@@ -12,6 +13,7 @@ const About = () => {
   const [profile, setProfile] = useState(null);
   const [skills, setSkills] = useState([]);
   const [projects, setProjects] = useState([]);
+  const [timeline, setTimeline] = useState([]);
   const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -24,16 +26,18 @@ const About = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [profileRes, skillsRes, projectsRes, settingsRes] = await Promise.allSettled([
+        const [profileRes, skillsRes, projectsRes, settingsRes, timelineRes] = await Promise.allSettled([
           API.get('/profile'),
           API.get('/skills'),
           API.get('/projects?limit=12'),
           API.get('/content/settings'),
+          API.get('/content/timeline'),
         ]);
 
         if (profileRes.status === 'fulfilled') setProfile(profileRes.value.data.data || null);
         if (settingsRes.status === 'fulfilled') setSiteSettings(settingsRes.value.data.data || {});
         if (projectsRes.status === 'fulfilled') setProjects(projectsRes.value.data.data || []);
+        if (timelineRes.status === 'fulfilled') setTimeline(timelineRes.value.data.data || []);
         if (skillsRes.status === 'fulfilled' && skillsRes.value.data?.data) {
           const flat = skillsRes.value.data.data.flatMap((cat) =>
             (cat.skills || []).map((s) => ({ ...s, category: cat.title }))
@@ -60,6 +64,7 @@ const About = () => {
           onSelectTech={(tech) => navigate(`/projects?tech=${encodeURIComponent(tech)}`)}
         />
       </div>
+      <TimelineSection items={timeline} />
     </div>
   );
 };

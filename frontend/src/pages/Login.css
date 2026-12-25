@@ -14,30 +14,25 @@
 }
 
 .adm-login-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(640px circle at 15% 18%, rgba(56, 189, 248, 0.12), transparent 58%),
-    radial-gradient(520px circle at 88% 82%, rgba(37, 99, 235, 0.1), transparent 60%);
+  display: none;
 }
 
 .adm-login-shell {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 980px;
+  max-width: 920px;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  border-radius: 22px;
+  border-radius: var(--radius-lg, 16px);
   overflow: hidden;
-  background: var(--bg-secondary);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 32px 80px rgba(2, 6, 20, 0.55);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme="light"] .adm-login-shell {
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
 /* Left Brand Column */
@@ -45,10 +40,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.75rem;
-  background: linear-gradient(155deg, #0b162c 0%, #060b17 100%);
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
-  color: #f8fafc;
+  padding: 2.5rem;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  color: var(--text-primary);
 }
 
 .adm-brand-top {
@@ -118,11 +113,10 @@
 }
 
 .adm-point-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #00e5ff;
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+  background: var(--cyan);
   flex-shrink: 0;
 }
 
@@ -292,26 +286,24 @@
 
 .adm-submit-btn {
   width: 100%;
-  height: 45px;
+  height: 44px;
   margin-top: 0.65rem;
-  border-radius: 10px;
-  border: none;
-  font-size: 0.94rem;
-  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--cyan);
+  font-size: 0.92rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
-  color: #04101f;
+  background: var(--cyan);
+  color: #06101f;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 229, 255, 0.22);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: opacity 0.18s ease;
 }
 
 .adm-submit-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgba(0, 229, 255, 0.34);
+  opacity: 0.92;
 }
 
 .adm-submit-btn:disabled {
@@ -387,21 +379,18 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 450px;
-  padding: 2.5rem 2.25rem;
-  border-radius: 20px;
+  max-width: 440px;
+  padding: 2.25rem 2rem;
+  border-radius: var(--radius-lg, 16px);
   background: var(--bg-card);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow:
-    0 28px 70px rgba(2, 6, 20, 0.55),
-    0 0 0 1px rgba(0, 229, 255, 0.06),
-    0 0 42px rgba(0, 229, 255, 0.06);
-  animation: admCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  animation: admCardEnter 0.3s ease both;
 }
 
 [data-theme="light"] .adm-auth-card {
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.1);
+  border-color: var(--border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
 @keyframes admCardEnter {
