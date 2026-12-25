@@ -4,15 +4,15 @@
    ============================================================ */
 
 .ft-root {
-  background: #070d1a;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
-  padding: 2.75rem 0 1.25rem;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border);
+  padding: 3rem 0 1.5rem;
   margin-top: auto;
 }
 
 [data-theme="light"] .ft-root {
-  background: #f8fafc;
-  border-top-color: #e2e8f0;
+  background: var(--bg-secondary);
+  border-top-color: var(--border);
 }
 
 .ft-container {
@@ -40,18 +40,17 @@
 
 .ft-brand-head strong {
   display: block;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .ft-brand-head span {
   display: block;
-  font-size: 0.74rem;
-  color: var(--cyan);
-  font-weight: 600;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 .ft-brand-desc {
@@ -70,30 +69,28 @@
 .ft-socials a {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--bg-card);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--border);
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: border-color 0.16s ease, color 0.16s ease;
 }
 
 .ft-socials a:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
 }
 
 /* Column Headings */
 .ft-col h3 {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--text-primary);
   margin: 0 0 0.85rem;
 }
 

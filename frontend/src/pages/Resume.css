@@ -75,17 +75,17 @@
 
 /* Left: Preview Column */
 .res-preview-col {
-  border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: #0a101f;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
   overflow: hidden;
-  box-shadow: 0 22px 50px rgba(2, 6, 20, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="light"] .res-preview-col {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 /* Custom Document Viewer Toolbar */
@@ -96,13 +96,13 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.72rem 1rem;
-  background: #0f172a;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
 }
 
 [data-theme="light"] .res-toolbar {
-  background: #ffffff;
-  border-bottom-color: #cbd5e1;
+  background: var(--bg-card);
+  border-bottom-color: var(--border);
 }
 
 .res-toolbar-group {
@@ -130,8 +130,8 @@
 }
 
 .res-mode-switch button.is-active {
-  background: rgba(0, 229, 255, 0.16);
-  color: var(--cyan);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 .res-page-nav,

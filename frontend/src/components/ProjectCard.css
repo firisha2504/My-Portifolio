@@ -11,9 +11,9 @@
 }
 
 .pg-header {
-  text-align: center;
-  max-width: 640px;
-  margin: 0 auto 2rem;
+  text-align: left;
+  max-width: 680px;
+  margin: 0 0 1.75rem;
 }
 
 .pg-header h2,
@@ -78,9 +78,9 @@
 }
 
 .pg-view-btn.is-active {
-  background: var(--bg-card);
-  color: var(--cyan);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: none;
 }
 
 /* Grid Layout: 3 Desktop | 2 Tablet | 1 Mobile */

@@ -6,16 +6,18 @@
 
 .projects-toolbar {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 1.15rem;
-  margin-bottom: 2.5rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 
 .projects-search {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 380px;
 }
 
 .search-input {
@@ -48,35 +50,35 @@
 .projects-tech-filters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.48rem;
-  max-width: 880px;
+  justify-content: flex-start;
+  gap: 0.42rem;
+  max-width: 740px;
 }
 
 .tech-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.36rem;
-  padding: 0.34rem 0.82rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  padding: 0.32rem 0.72rem;
+  border-radius: 6px;
+  font-size: 0.77rem;
+  font-weight: 500;
   background: var(--bg-card);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid var(--border);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.16s ease, color 0.16s ease;
 }
 
 .tech-filter-chip:hover {
-  border-color: var(--cyan);
+  border-color: var(--border-hover);
   color: var(--text-primary);
 }
 
 .tech-filter-chip.is-active {
-  background: var(--cyan-soft);
-  border-color: var(--cyan);
-  color: var(--cyan);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 .pagination {
