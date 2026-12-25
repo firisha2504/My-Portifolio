@@ -3,6 +3,7 @@ const multer = require('multer');
 const {
   getProfile,
   getResumeMeta,
+  downloadResume,
   updateProfile,
   updateAboutImage,
   removeAboutImage,
@@ -43,6 +44,7 @@ const handleAboutUpload = (req, res, next) => {
 
 router.get('/', getProfile);
 router.get('/resume-meta', getResumeMeta);
+router.get('/resume-download', downloadResume);
 router.put(
   '/',
   protect,

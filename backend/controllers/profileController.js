@@ -1,8 +1,35 @@
 const path = require('path');
 const fs = require('fs');
+const axios = require('axios');
 const db = require('../config/db');
 const cloudinary = require('../config/cloudinary');
 const ensureUpgradeSchema = require('../config/ensureSchema');
+
+const CV_DOWNLOAD_FILENAME = 'Firomsa_Abdi_Full_Stack_Developer_CV.pdf';
+
+function isSafeExternalHttpUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    // Block SSRF targets (localhost / loopback / link-local / private IPv4)
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const ALLOWED_ABOUT_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 const ALLOWED_ABOUT_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp']);
@@ -68,6 +95,103 @@ exports.getResumeMeta = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+/**
+ * GET /api/profile/resume-download
+ * Streams the actual resume PDF directly from local disk (/uploads/) or remote cloud storage
+ * with proper Content-Disposition headers so direct downloads work on desktop & mobile
+ * without browser cross-origin fetch/CORS failures.
+ * Supports ?inline=1 for embedded PDF preview.
+ */
+exports.downloadResume = async (req, res, next) => {
+  try {
+    const [rows] = await db.query('SELECT resume_link FROM profile LIMIT 1');
+    const resumeLink = String(rows[0]?.resume_link || '').trim();
+
+    if (!resumeLink) {
+      return res.status(404).json({
+        success: false,
+        message: 'No resume PDF is currently published.',
+      });
+    }
+
+    const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
+    const setPdfHeaders = (byteLength) => {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `${disposition}; filename="${CV_DOWNLOAD_FILENAME}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'no-cache');
+      if (byteLength) res.setHeader('Content-Length', String(byteLength));
+    };
+
+    // 1. Check local backend uploads/ folder (also rescues legacy DB URLs saved with wrong frontend host)
+    const uploadMatch = resumeLink.match(/\/uploads\/([^/?#]+)$/);
+    if (uploadMatch) {
+      const safeName = path.basename(decodeURIComponent(uploadMatch[1]));
+      const diskPath = path.join(__dirname, '..', 'uploads', safeName);
+      if (fs.existsSync(diskPath)) {
+        const buffer = fs.readFileSync(diskPath);
+        if (!buffer || buffer.length === 0) {
+          return res.status(404).json({ success: false, message: 'Resume file is empty.' });
+        }
+        setPdfHeaders(buffer.length);
+        return res.send(buffer);
+      }
+    }
+
+    // 2. Fetch remote cloud PDF server-side (bypasses browser CORS blocks cleanly)
+    if (!isSafeExternalHttpUrl(resumeLink)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume file could not be found. Please re-upload your PDF in the Admin Dashboard.',
+      });
+    }
+
+    try {
+      const upstream = await axios.get(resumeLink, {
+        responseType: 'arraybuffer',
+        timeout: 15000,
+        maxContentLength: 15 * 1024 * 1024,
+        validateStatus: (s) => s >= 200 && s < 300,
+      });
+
+      const contentType = String(upstream.headers?.['content-type'] || '').toLowerCase();
+      const buffer = Buffer.from(upstream.data || []);
+
+      if (buffer.length === 0) {
+        return res.status(404).json({ success: false, message: 'The resume file appears to be empty.' });
+      }
+
+      // Guard against broken frontend URLs returning HTML index.html instead of a PDF
+      const looksLikePdf =
+        contentType.includes('pdf') ||
+        buffer.slice(0, 5).toString('ascii') === '%PDF-';
+
+      if (!looksLikePdf) {
+        return res.status(404).json({
+          success: false,
+          message: 'The stored resume link does not point to a valid PDF file. Please re-upload your CV in the Admin Dashboard.',
+        });
+      }
+
+      setPdfHeaders(buffer.length);
+      return res.send(buffer);
+    } catch (upstreamErr) {
+      console.error('[resume-download] Upstream fetch failed:', upstreamErr.response?.status || upstreamErr.message);
+      const status = upstreamErr.response?.status === 404 ? 404 : 502;
+      return res.status(status).json({
+        success: false,
+        message:
+          status === 404
+            ? 'Resume file not found on storage. Please re-upload your CV in the Admin Dashboard.'
+            : 'Unable to retrieve the resume PDF right now. Please try again shortly.',
+      });
+    }
+  } catch (error) {
+    console.error('[resume-download] Unexpected error:', error.message);
+    return next(error);
   }
 };
 
