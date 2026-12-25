@@ -319,7 +319,7 @@
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gh-card-shell.is-revealed {
@@ -654,8 +654,13 @@
 }
 
 @keyframes ghShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* Empty & Error States */
@@ -705,25 +710,31 @@
   .gh-section {
     padding: 4rem 0;
   }
+
   .gh-grid,
   .gh-grid-two {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .gh-profile-strip {
     flex-direction: column;
     align-items: flex-start;
   }
+
   .gh-profile-stats {
     gap: 1.25rem;
   }
+
   .gh-stat-item {
     align-items: flex-start;
     min-width: auto;
   }
+
   .gh-sort-wrap {
     width: 100%;
     justify-content: space-between;
   }
+
   .gh-sort-wrap select {
     flex: 1;
   }
@@ -735,11 +746,13 @@
     transform: none;
     transition: none;
   }
+
   .gh-card,
   .gh-card-cover img,
   .gh-btn {
     transition: none;
   }
+
   .gh-skel-line {
     animation: none;
   }
