@@ -117,14 +117,48 @@ async function ensureUpgradeSchema() {
       CREATE TABLE IF NOT EXISTS testimonials (
         id INT PRIMARY KEY AUTO_INCREMENT,
         name VARCHAR(120) NOT NULL,
+        email VARCHAR(255) NULL,
         role VARCHAR(120),
         company VARCHAR(120),
         quote TEXT NOT NULL,
         project_title VARCHAR(150),
-        rating TINYINT DEFAULT 5,
+        photo_url VARCHAR(500) NULL,
+        rating TINYINT NULL DEFAULT 5,
+        status ENUM('PENDING', 'APPROVED', 'REJECTED', 'DRAFT') NOT NULL DEFAULT 'APPROVED',
+        is_featured BOOLEAN DEFAULT FALSE,
+        created_by ENUM('CLIENT', 'ADMIN') NOT NULL DEFAULT 'ADMIN',
         published BOOLEAN DEFAULT TRUE,
+        approved_at TIMESTAMP NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Upgrade columns for pre-existing testimonials tables (non-destructive)
+    await ensureColumn('testimonials', 'email', 'VARCHAR(255) NULL');
+    await ensureColumn('testimonials', 'photo_url', 'VARCHAR(500) NULL');
+    await ensureColumn('testimonials', 'status', "ENUM('PENDING', 'APPROVED', 'REJECTED', 'DRAFT') NOT NULL DEFAULT 'APPROVED'");
+    await ensureColumn('testimonials', 'is_featured', 'BOOLEAN DEFAULT FALSE');
+    await ensureColumn('testimonials', 'created_by', "ENUM('CLIENT', 'ADMIN') NOT NULL DEFAULT 'ADMIN'");
+    await ensureColumn('testimonials', 'approved_at', 'TIMESTAMP NULL');
+
+    // Sync unpublished legacy rows without approved_at to DRAFT safely
+    await db.query(
+      `UPDATE testimonials SET status = 'DRAFT' WHERE published = FALSE AND status = 'APPROVED' AND approved_at IS NULL`
+    );
+
+    // Testimonial reactions (one reaction per visitor hash per testimonial)
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS testimonial_reactions (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        testimonial_id INT NOT NULL,
+        visitor_identifier_hash CHAR(64) NOT NULL,
+        reaction_type ENUM('love', 'like', 'applause', 'awesome', 'amazing') NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_testimonial_visitor (testimonial_id, visitor_identifier_hash),
+        INDEX idx_testimonial_reaction (testimonial_id, reaction_type),
+        CONSTRAINT fk_tr_testimonial FOREIGN KEY (testimonial_id) REFERENCES testimonials(id) ON DELETE CASCADE
       )
     `);
 

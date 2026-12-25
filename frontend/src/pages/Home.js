@@ -40,7 +40,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
   const [skills, setSkills] = useState([]);
   const [services, setServices] = useState([]);
   const [timeline, setTimeline] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayed, setDisplayed] = useState('');
@@ -124,13 +123,12 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
   const fetchAllData = async () => {
     try {
-      const [profileRes, projectsRes, skillsRes, servicesRes, timelineRes, testimonialsRes] = await Promise.allSettled([
+      const [profileRes, projectsRes, skillsRes, servicesRes, timelineRes] = await Promise.allSettled([
         API.get('/profile'),
         API.get('/projects?limit=12'),
         API.get('/skills'),
         API.get('/content/services'),
         API.get('/content/timeline'),
-        API.get('/content/testimonials'),
       ]);
 
       if (profileRes.status === 'fulfilled') setProfile(profileRes.value.data.data || null);
@@ -149,7 +147,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
       if (servicesRes.status === 'fulfilled') setServices(servicesRes.value.data.data || []);
       if (timelineRes.status === 'fulfilled') setTimeline(timelineRes.value.data.data || []);
-      if (testimonialsRes.status === 'fulfilled') setTestimonials(testimonialsRes.value.data.data || []);
 
       // Auto-detect Python presence in real portfolio data (no invented tech!)
       if (onDetectPython) {
@@ -440,8 +437,8 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
       {/* Live Public GitHub Repositories Showcase */}
       <GitHubShowcase id="github" limit={6} showViewAllPageLink />
 
-      {/* Genuine Client Testimonials (renders only when published items exist) */}
-      <TestimonialsSection testimonials={testimonials} />
+      {/* Genuine Client Testimonials, Review Submission & Live Reactions */}
+      <TestimonialsSection />
 
       {/* Contact Section */}
       <section id="contact" className="contact-section">

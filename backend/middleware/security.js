@@ -35,3 +35,21 @@ exports.apiLimiter = rateLimit({
   max: 100,
   message: 'Too many requests, please try again later',
 });
+
+// Rate limiting for public testimonial submissions
+exports.testimonialSubmitLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  message: { success: false, message: 'Too many review submissions. Please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiting for public testimonial reactions
+exports.testimonialReactionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 80,
+  message: { success: false, message: 'Too many reaction requests. Please slow down and try again.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

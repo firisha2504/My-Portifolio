@@ -51,14 +51,33 @@ CREATE TABLE IF NOT EXISTS timeline_items (
 CREATE TABLE IF NOT EXISTS testimonials (
   id INT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(120) NOT NULL,
+  email VARCHAR(255) NULL,
   role VARCHAR(120),
   company VARCHAR(120),
   quote TEXT NOT NULL,
   project_title VARCHAR(150),
-  rating TINYINT DEFAULT 5,
+  photo_url VARCHAR(500) NULL,
+  rating TINYINT NULL DEFAULT 5,
+  status ENUM('PENDING', 'APPROVED', 'REJECTED', 'DRAFT') NOT NULL DEFAULT 'APPROVED',
+  is_featured BOOLEAN DEFAULT FALSE,
+  created_by ENUM('CLIENT', 'ADMIN') NOT NULL DEFAULT 'ADMIN',
   published BOOLEAN DEFAULT TRUE,
+  approved_at TIMESTAMP NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 4b. Testimonial Reactions (one reaction per visitor hash per testimonial)
+CREATE TABLE IF NOT EXISTS testimonial_reactions (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  testimonial_id INT NOT NULL,
+  visitor_identifier_hash CHAR(64) NOT NULL,
+  reaction_type ENUM('love', 'like', 'applause', 'awesome', 'amazing') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_testimonial_visitor (testimonial_id, visitor_identifier_hash),
+  INDEX idx_testimonial_reaction (testimonial_id, reaction_type),
+  CONSTRAINT fk_tr_testimonial FOREIGN KEY (testimonial_id) REFERENCES testimonials(id) ON DELETE CASCADE
 );
 
 -- 5. Privacy-Conscious Anonymous Analytics Events (no IP, no UA, no PII)

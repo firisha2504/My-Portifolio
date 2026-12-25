@@ -8,7 +8,6 @@ import {
   DesignsManager,
   ServicesManager,
   TimelineManager,
-  TestimonialsManager,
   SiteSeoManager,
   FeaturedProjectsPanel,
   ResumeManagerPanel,
@@ -16,6 +15,7 @@ import {
   AboutImageManager,
 } from '../components/AdminContentManagers';
 import GitHubAdminManager from '../components/GitHubAdminManager';
+import AdminTestimonialsManager from '../components/AdminTestimonialsManager';
 import './Dashboard.css';
 
 const PAGE_TITLES = {
@@ -223,7 +223,7 @@ const Dashboard = ({ theme, toggleTheme }) => {
             <Route path="/resume" element={<ResumeManagerPanel />} />
             <Route path="/services" element={<ServicesManager />} />
             <Route path="/timeline" element={<TimelineManager />} />
-            <Route path="/testimonials" element={<TestimonialsManager />} />
+            <Route path="/testimonials" element={<AdminTestimonialsManager />} />
             <Route path="/availability" element={<AvailabilityPanel />} />
             <Route path="/analytics" element={<AnalyticsPanel />} />
             <Route path="/site-seo" element={<SiteSeoManager />} />

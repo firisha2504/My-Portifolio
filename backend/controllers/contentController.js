@@ -223,7 +223,14 @@ exports.deleteTimeline = async (req, res, next) => {
 /* ==================== TESTIMONIALS ==================== */
 exports.getTestimonials = async (req, res, next) => {
   try {
-    const [rows] = await db.query('SELECT * FROM testimonials WHERE published = TRUE ORDER BY created_at DESC');
+    // Explicit column list: NEVER expose private client email publicly
+    const [rows] = await db.query(
+      `SELECT id, name, role, company, quote, project_title, photo_url, rating,
+              status, is_featured, created_by, published, approved_at, created_at, updated_at
+       FROM testimonials
+       WHERE published = TRUE AND COALESCE(status, 'APPROVED') = 'APPROVED'
+       ORDER BY COALESCE(is_featured, FALSE) DESC, COALESCE(approved_at, created_at) DESC`
+    );
     res.json({ success: true, data: rows });
   } catch (error) {
     next(error);
