@@ -114,18 +114,33 @@ exports.updateProfile = async (req, res, next) => {
       }
     }
 
-    // Handle resume PDF upload - save locally and serve via backend
+    // Handle resume PDF upload — prefer Cloudinary persistent storage; otherwise use ACTUAL backend host (never CLIENT_URL!)
     if (req.files && req.files.resume_file) {
-      console.log('Saving resume PDF locally...');
-      const filename = req.files.resume_file[0].filename;
-      // Create URL to serve the file from backend
-      resume_file = `${process.env.CLIENT_URL?.replace('3000', '5000') || 'http://localhost:5000'}/uploads/${filename}`;
-      console.log('Resume saved:', resume_file);
+      const uploadedResume = req.files.resume_file[0];
+      if (isCloudinaryConfigured) {
+        try {
+          const result = await cloudinary.uploader.upload(uploadedResume.path, {
+            folder: 'firomsa-portfolio/resume',
+            resource_type: 'raw',
+            use_filename: true,
+            unique_filename: true,
+          });
+          resume_file = result.secure_url;
+          safeUnlink(uploadedResume.path);
+        } catch (cloudErr) {
+          console.warn('Cloudinary resume upload failed, falling back to backend /uploads:', cloudErr.message);
+          const backendBase = `${req.protocol}://${req.get('host')}`;
+          resume_file = `${backendBase}/uploads/${uploadedResume.filename}`;
+        }
+      } else {
+        const backendBase = `${req.protocol}://${req.get('host')}`;
+        resume_file = `${backendBase}/uploads/${uploadedResume.filename}`;
+      }
     }
 
-    // Use resume_link if provided and no file uploaded
-    if (resume_link && !req.files?.resume_file) {
-      resume_file = resume_link;
+    // Use resume_link (including explicit empty string "" to clear) when no new file is uploaded
+    if (resume_link !== undefined && !req.files?.resume_file) {
+      resume_file = String(resume_link).trim() || null;
     }
 
     console.log('Updating database...');

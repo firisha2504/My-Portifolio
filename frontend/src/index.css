@@ -92,9 +92,17 @@ button {
 }
 
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
   background-color: var(--cyan);
   color: #06101f;
   font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .btn-primary:hover {
