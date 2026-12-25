@@ -48,10 +48,10 @@ const QUALITIES = [
 ];
 
 const DEFAULT_PARAGRAPHS = [
-  "I'm Firomsa Abdi, a passionate full-stack developer who loves building meaningful digital experiences.",
-  'I design and develop modern web applications from front to back, combining clean UI design, powerful backend functionality, and efficient database management.',
-  'With technologies like React, Node.js, Express, and databases, I build responsive, database-driven applications that solve real-world problems.',
-  'Beyond development, I enjoy graphic design, branding, and creating visually engaging digital experiences.',
+  "I'm Firomsa Abdi, a passionate full-stack developer who loves building reliable, meaningful software applications.",
+  'I architect and develop modern web applications from front to back — combining clean React interfaces, structured Node.js and Express APIs, and efficient relational database design.',
+  'With technologies like JavaScript, React, Node.js, Express, MySQL, and PostgreSQL, I build responsive, database-driven systems that solve real-world problems.',
+  'I focus on readable code, maintainable architecture, security, and practical performance across the entire stack.',
 ];
 
 const AboutShowcase = ({ profile, siteSettings = {}, showHeader = true }) => {
@@ -59,7 +59,7 @@ const AboutShowcase = ({ profile, siteSettings = {}, showHeader = true }) => {
   const [ref, inView] = useInView({ threshold: 0.08 });
 
   const name = profile?.name || 'Firomsa Abdi';
-  const title = profile?.title || 'Full Stack Developer & Graphic Designer';
+  const title = profile?.title || 'Full Stack Developer & Software Engineer';
   const location = siteSettings.contact_location || '';
   // Uses dedicated About Me image when set; falls back to existing Hero profile image
   const aboutImage = profile?.about_image || profile?.profile_image || '';
@@ -100,8 +100,8 @@ const AboutShowcase = ({ profile, siteSettings = {}, showHeader = true }) => {
             <p className="ab-profile-role">{title}</p>
 
             <div className="ab-identity-pills">
-              <span className="ab-id-pill dev">Developer</span>
-              <span className="ab-id-pill des">Designer</span>
+              <span className="ab-id-pill dev">Full Stack</span>
+              <span className="ab-id-pill des">Software Engineering</span>
             </div>
 
             {location && (

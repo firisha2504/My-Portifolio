@@ -108,15 +108,6 @@ const Navbar = ({ theme, toggleTheme, cursorEnabled, toggleCursor, onReplayIntro
               </li>
               <li>
                 <Link
-                  to="/designs"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={location.pathname === '/designs' ? 'active' : ''}
-                >
-                  Designs
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/resume"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={location.pathname === '/resume' ? 'active' : ''}

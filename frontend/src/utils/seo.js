@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
 export const SITE_ORIGIN = 'https://firo-portifolio.vercel.app';
-const DEFAULT_TITLE = 'Firomsa Abdi | Full Stack Developer & Graphic Designer';
+const DEFAULT_TITLE = 'Firomsa Abdi | Full Stack Developer & Software Engineer';
 const DEFAULT_DESC =
-  'Firomsa Abdi — Full Stack Developer, Graphic Designer & Creative Problem Solver building modern web applications and expressive visual identities.';
+  'Firomsa Abdi — Full Stack Developer and Software Engineer building modern web applications, scalable APIs, and reliable database-driven systems.';
 // Uses verified banner asset; dynamically overridden by Admin Settings -> seo_og_image
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/firomsa-portfolio-banner.png`;
 

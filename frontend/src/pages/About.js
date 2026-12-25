@@ -18,8 +18,8 @@ const About = () => {
   const [loading, setLoading] = useState(true);
 
   usePageMeta({
-    title: 'About Me | Firomsa Abdi — Full Stack Developer & Graphic Designer',
-    description: 'More than just code — explore Firomsa Abdi’s full-stack development, graphic design craft, and technology stack.',
+    title: 'About Me | Firomsa Abdi — Full Stack Developer & Software Engineer',
+    description: 'Learn about Firomsa Abdi’s full-stack development background, software engineering approach, education, and core technology stack.',
     path: '/about',
   });
 

@@ -1,33 +1,33 @@
 import React from 'react';
 import './AboutSplit.css';
 
-const DEV_ITEMS = [
-  'Frontend engineering with React.js, HTML5, CSS3, and responsive UI systems',
-  'Backend REST APIs using Node.js, Express.js, and JWT authentication',
-  'Relational database design with MySQL and clean data modeling',
-  'Version control, debugging, and end-to-end full-stack delivery',
+const FRONTEND_ITEMS = [
+  'Responsive, accessible web interfaces built with React.js, HTML5, and CSS3',
+  'Clean component architecture, reusable hooks, and predictable state management',
+  'Client-side routing, API integration, and smooth user workflows',
+  'Mobile-first layouts optimized for readability and fast page loads',
 ];
 
-const DESIGN_ITEMS = [
-  'Visual design, clear hierarchy, typography, and balanced layouts',
-  'Logo design, branding, and cohesive digital identity systems',
-  'Digital artwork, posters, and compositing in Adobe Photoshop',
-  'Vector graphics and scalable brand assets in Adobe Illustrator',
+const BACKEND_ITEMS = [
+  'Structured REST APIs built with Node.js and Express.js',
+  'Relational database schema design with MySQL and PostgreSQL',
+  'JWT authentication, role-based access control, validation, and rate limiting',
+  'Third-party API integrations, caching, and production deployment workflows',
 ];
 
 const AboutSplit = () => {
   return (
-    <div className="ds-simple-grid" aria-label="Developer and designer focus">
+    <div className="ds-simple-grid" aria-label="Core software engineering focus">
       <article className="ds-simple-card">
         <div className="ds-simple-head">
-          <span className="ds-simple-tag is-cyan">Development</span>
-          <h3>Full Stack Engineering</h3>
+          <span className="ds-simple-tag is-cyan">Frontend</span>
+          <h3>Web Application Development</h3>
         </div>
         <p className="ds-simple-lead">
-          Building maintainable web applications from responsive frontend interfaces to secure backend APIs.
+          Building modern, responsive interfaces focused on usability, clarity, and maintainable React code.
         </p>
         <ul className="ds-simple-list">
-          {DEV_ITEMS.map((item) => (
+          {FRONTEND_ITEMS.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
@@ -35,14 +35,14 @@ const AboutSplit = () => {
 
       <article className="ds-simple-card">
         <div className="ds-simple-head">
-          <span className="ds-simple-tag is-gold">Design</span>
-          <h3>Graphic &amp; Visual Design</h3>
+          <span className="ds-simple-tag is-gold">Backend &amp; Data</span>
+          <h3>APIs &amp; Database Engineering</h3>
         </div>
         <p className="ds-simple-lead">
-          Creating clean, memorable visual experiences that support strong branding and clear communication.
+          Designing secure server-side systems, reliable APIs, and well-structured relational databases.
         </p>
         <ul className="ds-simple-list is-gold">
-          {DESIGN_ITEMS.map((item) => (
+          {BACKEND_ITEMS.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>

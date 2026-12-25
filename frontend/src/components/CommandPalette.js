@@ -13,9 +13,8 @@ const CommandPalette = ({ isOpen, onClose, toggleTheme, onReplayIntro, email = '
     () => [
       { id: 'home', label: 'Home', group: 'Navigate', action: () => navigate('/') },
       { id: 'about', label: 'About', group: 'Navigate', action: () => navigate('/#about') },
-      { id: 'skills', label: 'Skills & Tech Universe', group: 'Navigate', action: () => navigate('/#ecosystem') },
+      { id: 'skills', label: 'Skills & Tech Stack', group: 'Navigate', action: () => navigate('/#skills') },
       { id: 'projects', label: 'Projects', group: 'Navigate', action: () => navigate('/projects') },
-      { id: 'designs', label: 'Design Gallery', group: 'Navigate', action: () => navigate('/designs') },
       { id: 'services', label: 'Services', group: 'Navigate', action: () => navigate('/#services') },
       { id: 'recruiter', label: 'Recruiter Brief (1-Min Summary)', group: 'Navigate', action: () => navigate('/recruiter') },
       { id: 'resume', label: 'Resume / CV', group: 'Navigate', action: () => navigate('/resume') },

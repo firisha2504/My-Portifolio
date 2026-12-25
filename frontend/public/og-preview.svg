@@ -22,7 +22,7 @@
   </g>
   <text x="90" y="210" font-family="monospace" font-size="24" letter-spacing="5" fill="#38bdf8">FIROMSA.DEV</text>
   <text x="90" y="305" font-family="Arial, sans-serif" font-weight="800" font-size="76" fill="#ffffff">Firomsa Abdi</text>
-  <text x="90" y="378" font-family="Arial, sans-serif" font-weight="500" font-size="34" fill="#94a3b8">Full Stack Developer &amp; Graphic Designer</text>
+  <text x="90" y="378" font-family="Arial, sans-serif" font-weight="500" font-size="34" fill="#94a3b8">Full Stack Developer &amp; Software Engineer</text>
   <rect x="90" y="430" width="220" height="4" rx="2" fill="url(#accent)"/>
-  <text x="90" y="485" font-family="monospace" font-size="22" fill="#cbd5e1">React  •  Node.js  •  Express  •  MySQL  •  Branding  •  UI/UX</text>
+  <text x="90" y="485" font-family="monospace" font-size="22" fill="#cbd5e1">React  •  Node.js  •  Express  •  MySQL  •  PostgreSQL  •  REST APIs</text>
 </svg>

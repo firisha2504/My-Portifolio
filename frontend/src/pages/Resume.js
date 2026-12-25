@@ -47,7 +47,7 @@ const Resume = () => {
   const [downloadError, setDownloadError] = useState('');
 
   usePageMeta({
-    title: 'My Resume | Firomsa Abdi — Full Stack Developer & Graphic Designer',
+    title: 'My Resume | Firomsa Abdi — Full Stack Developer & Software Engineer',
     description: 'Explore my professional background, technical skills, education, and experience. Preview, print, or download Firomsa Abdi’s CV.',
     path: '/resume',
   });
@@ -112,16 +112,14 @@ const Resume = () => {
   const hasPdf = Boolean(resumeUrl) && /\.pdf(\?|$)/i.test(resumeUrl);
   const hasDocument = Boolean(resumeUrl);
 
-  const { techSkills, designSkills } = useMemo(() => {
+  const { techSkills } = useMemo(() => {
     const tech = [];
-    const design = [];
     skillCategories.forEach((cat) => {
       (cat.skills || []).forEach((s) => {
-        if (isDesignSkill(cat.title, s.name)) design.push(s.name);
-        else tech.push(s.name);
+        if (!isDesignSkill(cat.title, s.name)) tech.push(s.name);
       });
     });
-    return { techSkills: tech, designSkills: design };
+    return { techSkills: tech };
   }, [skillCategories]);
 
   const educationItems = useMemo(() => timeline.filter((t) => t.type === 'education'), [timeline]);
@@ -189,7 +187,7 @@ const Resume = () => {
       <header className="cv-paper-header">
         <div>
           <h2>{profile?.name || 'Firomsa Abdi'}</h2>
-          <p className="cv-paper-role">{profile?.title || 'Full Stack Developer & Graphic Designer'}</p>
+          <p className="cv-paper-role">{profile?.title || 'Full Stack Developer & Software Engineer'}</p>
         </div>
         <div className="cv-paper-contact">
           <a href={`mailto:${email}`}>{email}</a>
@@ -212,23 +210,16 @@ const Resume = () => {
         <h3>Professional Summary</h3>
         <p>
           {profile?.bio ||
-            'Full Stack Developer and Graphic Designer building responsive web applications, clean backend systems, and cohesive visual identities.'}
+            'Full Stack Developer and Software Engineer building responsive web applications, structured REST APIs, and scalable relational database systems.'}
         </p>
       </section>
 
-      {(techSkills.length > 0 || designSkills.length > 0) && (
+      {techSkills.length > 0 && (
         <section className="cv-paper-section">
           <h3>Skills</h3>
-          {techSkills.length > 0 && (
-            <div className="cv-skill-row">
-              <strong>Technical Skills:</strong> <span>{techSkills.join(', ')}</span>
-            </div>
-          )}
-          {designSkills.length > 0 && (
-            <div className="cv-skill-row">
-              <strong>Graphic Design:</strong> <span>{designSkills.join(', ')}</span>
-            </div>
-          )}
+          <div className="cv-skill-row">
+            <strong>Technical Skills:</strong> <span>{techSkills.join(', ')}</span>
+          </div>
         </section>
       )}
 
@@ -300,7 +291,7 @@ const Resume = () => {
 
           <div className="res-title-row">
             <div>
-              <span className="res-identity-badge">Full Stack Developer &amp; Graphic Designer</span>
+              <span className="res-identity-badge">Full Stack Developer &amp; Software Engineer</span>
               <h1>My Resume</h1>
               <p className="res-subtitle">
                 Explore my professional background, technical skills, education, and experience.
@@ -513,10 +504,10 @@ const Resume = () => {
             {/* Concise Verified Career Summary */}
             <div className="res-panel">
               <h2 className="res-panel-title">Career Snapshot</h2>
-              <p className="res-snap-role">{profile?.title || 'Full Stack Developer & Graphic Designer'}</p>
+              <p className="res-snap-role">{profile?.title || 'Full Stack Developer & Software Engineer'}</p>
               <p className="res-snap-bio">
                 {profile?.bio ||
-                  'Building modern web applications from front to back alongside expressive visual design and branding.'}
+                  'Building modern full-stack web applications from front to back with clean architecture, reliable APIs, and relational databases.'}
               </p>
 
               {techSkills.length > 0 && (
@@ -524,17 +515,6 @@ const Resume = () => {
                   <h3>Technical Skills</h3>
                   <div className="res-snap-tags">
                     {techSkills.slice(0, 10).map((s) => (
-                      <span key={s}>{s}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {designSkills.length > 0 && (
-                <div className="res-snap-block">
-                  <h3>Graphic Design</h3>
-                  <div className="res-snap-tags design">
-                    {designSkills.slice(0, 8).map((s) => (
                       <span key={s}>{s}</span>
                     ))}
                   </div>

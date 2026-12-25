@@ -66,10 +66,10 @@ const RecruiterView = () => {
               {settings.availability_note ? ` · ${settings.availability_note}` : ''}
             </span>
             <h1>{profile?.name || 'Firomsa Abdi'}</h1>
-            <p className="rv-role">{profile?.title || 'Full Stack Developer & Graphic Designer'}</p>
+            <p className="rv-role">{profile?.title || 'Full Stack Developer & Software Engineer'}</p>
             <p className="rv-summary">
               {profile?.bio ||
-                'I build modern web applications from front to back — combining clean architecture, responsive interfaces, and expressive visual design.'}
+                'I build modern full-stack web applications from front to back — combining responsive React interfaces, structured Node.js APIs, and reliable database design.'}
             </p>
           </div>
 
@@ -123,7 +123,7 @@ const RecruiterView = () => {
               </div>
             ) : (
               <div className="rv-skills">
-                {['React.js', 'Node.js', 'Express', 'MySQL', 'JavaScript', 'Photoshop', 'Illustrator'].map((name) => (
+                {['React.js', 'Node.js', 'Express', 'MySQL', 'PostgreSQL', 'JavaScript'].map((name) => (
                   <span key={name} className="rv-skill-chip">
                     <TechIcon name={name} size={14} />
                     <span>{name}</span>

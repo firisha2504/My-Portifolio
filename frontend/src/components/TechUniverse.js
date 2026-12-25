@@ -5,7 +5,7 @@ import { useInView } from '../utils/useInView';
 import './TechUniverse.css';
 
 // Honest fallback ONLY when API is offline: matches technologies already stated on Firomsa's site/brief
-const FALLBACK_TECHS = ['React.js', 'Node.js', 'Express', 'MySQL', 'JavaScript', 'HTML5', 'CSS3', 'Photoshop', 'Illustrator'];
+const FALLBACK_TECHS = ['React.js', 'Node.js', 'Express', 'MySQL', 'PostgreSQL', 'JavaScript', 'HTML5', 'CSS3', 'Git'];
 
 const TechUniverse = ({ skills = [], projects = [], selectedTech = '', onSelectTech, onSelectProject }) => {
   const [hoveredTech, setHoveredTech] = useState('');

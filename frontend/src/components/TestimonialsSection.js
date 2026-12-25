@@ -239,7 +239,7 @@ const ReviewModal = ({ isOpen, onClose }) => {
                 type="text"
                 value={form.project_name}
                 onChange={(e) => setForm({ ...form, project_name: e.target.value })}
-                placeholder="e.g., Web App, Logo Design"
+                placeholder="e.g., Web App, REST API, E-Commerce Platform"
                 maxLength={150}
               />
             </div>

@@ -5,7 +5,6 @@ import Modal from '../components/Modal';
 import FSLogo from '../components/FSLogo';
 import {
   AnalyticsPanel,
-  DesignsManager,
   ServicesManager,
   TimelineManager,
   SiteSeoManager,
@@ -24,7 +23,6 @@ const PAGE_TITLES = {
   '/dashboard/projects': 'Projects',
   '/dashboard/featured': 'Featured Projects',
   '/dashboard/github': 'GitHub Integration',
-  '/dashboard/designs': 'Graphic Design Gallery',
   '/dashboard/skills': 'Technologies',
   '/dashboard/resume': 'Resume / CV',
   '/dashboard/timeline': 'Experience & Education',
@@ -105,9 +103,6 @@ const Dashboard = ({ theme, toggleTheme }) => {
           </Link>
           <Link to="/dashboard/github" onClick={closeMobile} className={isExactOrSub('/dashboard/github') ? 'active' : ''}>
             GitHub Integration
-          </Link>
-          <Link to="/dashboard/designs" onClick={closeMobile} className={isExactOrSub('/dashboard/designs') ? 'active' : ''}>
-            Graphic Design Gallery
           </Link>
           <Link to="/dashboard/skills" onClick={closeMobile} className={isExactOrSub('/dashboard/skills') ? 'active' : ''}>
             Technologies
@@ -219,7 +214,6 @@ const Dashboard = ({ theme, toggleTheme }) => {
             <Route path="/github" element={<GitHubAdminManager />} />
             <Route path="/skills" element={<SkillsManager />} />
             <Route path="/contacts" element={<ContactsManager />} />
-            <Route path="/designs" element={<DesignsManager />} />
             <Route path="/resume" element={<ResumeManagerPanel />} />
             <Route path="/services" element={<ServicesManager />} />
             <Route path="/timeline" element={<TimelineManager />} />
@@ -240,7 +234,6 @@ const DashboardOverview = () => {
     totalProjects: 0,
     publishedProjects: 0,
     featuredProjects: 0,
-    designItems: 0,
     resumeDownloads: 0,
     totalMessages: 0,
     unreadMessages: 0,
@@ -252,16 +245,14 @@ const DashboardOverview = () => {
   useEffect(() => {
     const load = async () => {
       try {
-        const [projRes, msgRes, designRes, analyticsRes] = await Promise.allSettled([
+        const [projRes, msgRes, analyticsRes] = await Promise.allSettled([
           API.get('/projects?all=1&limit=50'),
           API.get('/contacts'),
-          API.get('/content/designs/all'),
           API.get('/analytics/summary'),
         ]);
 
         const projects = projRes.status === 'fulfilled' ? (projRes.value.data?.data || []) : [];
         const messages = msgRes.status === 'fulfilled' ? (msgRes.value.data?.data || []) : [];
-        const designs = designRes.status === 'fulfilled' ? (designRes.value.data?.data || []) : [];
         const resumeDownloads = analyticsRes.status === 'fulfilled'
           ? (analyticsRes.value.data?.data?.totals?.resume_download || 0)
           : 0;
@@ -270,7 +261,6 @@ const DashboardOverview = () => {
           totalProjects: projects.length,
           publishedProjects: projects.filter((p) => p.published !== 0 && p.published !== false).length,
           featuredProjects: projects.filter((p) => Boolean(p.is_featured)).length,
-          designItems: designs.length,
           resumeDownloads,
           totalMessages: messages.length,
           unreadMessages: messages.filter((m) => !m.is_read).length,
@@ -287,7 +277,6 @@ const DashboardOverview = () => {
   const metrics = [
     { label: 'Total Projects', value: data.totalProjects, sub: `${data.publishedProjects} published` },
     { label: 'Featured', value: data.featuredProjects, sub: 'Spotlight banner' },
-    { label: 'Design Items', value: data.designItems, sub: 'Gallery entries' },
     { label: 'Resume Downloads', value: data.resumeDownloads, sub: 'Tracked PDF clicks' },
     { label: 'Contact Messages', value: data.totalMessages, sub: `${data.unreadMessages} unread` },
   ];
@@ -389,7 +378,7 @@ const DashboardOverview = () => {
             <h2 style={{ margin: '0 0 0.9rem', fontSize: '1rem' }}>Quick Actions</h2>
             <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
               <Link to="/dashboard/projects" className="btn-primary adm-qa-btn">+ Manage Projects</Link>
-              <Link to="/dashboard/designs" className="btn-secondary adm-qa-btn">+ Upload Artwork</Link>
+              <Link to="/dashboard/github" className="btn-secondary adm-qa-btn">GitHub Integration</Link>
               <Link to="/dashboard/resume" className="btn-secondary adm-qa-btn">Update Resume PDF</Link>
               <Link to="/dashboard/availability" className="btn-secondary adm-qa-btn">Change Availability</Link>
               <Link to="/dashboard/testimonials" className="btn-secondary adm-qa-btn">Publish Testimonial</Link>

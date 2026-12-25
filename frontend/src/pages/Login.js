@@ -93,7 +93,7 @@ const Login = () => {
           <div className="adm-brand-copy">
             <h1>Manage your portfolio with clarity and control.</h1>
             <p>
-              Publish case studies, update your graphic design showcase, manage services, availability, resume PDF, and monitor real engagement metrics.
+              Publish case studies, manage software projects, GitHub integration, testimonials, services, availability, resume PDF, and real engagement metrics.
             </p>
           </div>
 

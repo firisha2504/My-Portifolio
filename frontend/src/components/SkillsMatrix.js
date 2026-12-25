@@ -48,10 +48,10 @@ const TECH_TOOLTIPS = {
   docker: 'Containerization for consistent deployments.',
   linux: 'Server environment, CLI tooling, and hosting.',
   vscode: 'Primary code editor and debugging workspace.',
-  figma: 'Interface prototyping and collaborative design.',
-  photoshop: 'Raster editing, retouching, and visual compositing.',
-  illustrator: 'Vector illustration, logos, and brand graphics.',
+  figma: 'Interface prototyping and wireframe collaboration.',
 };
+
+const EXCLUDED_GRAPHIC_TOOL = /photoshop|illustrator|adobe\s*ps|adobe\s*ai|graphic\s*design|coreldraw|indesign|canva/i;
 
 function classifySkill(rawCategory = '', name = '') {
   const c = String(rawCategory).toLowerCase();
@@ -82,7 +82,7 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
 
     const add = (rawName, rawCat = '') => {
       const clean = String(rawName || '').trim();
-      if (!clean) return;
+      if (!clean || EXCLUDED_GRAPHIC_TOOL.test(`${rawCat} ${clean}`)) return;
       const meta = getTechMeta(clean);
       const bucket = classifySkill(rawCat || meta.category, clean);
       if (!map[bucket].has(meta.id)) {

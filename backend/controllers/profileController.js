@@ -220,7 +220,7 @@ exports.updateAboutImage = async (req, res, next) => {
       if (existing.length === 0) {
         await db.query(
           'INSERT INTO profile (name, title, about_image) VALUES (?, ?, ?)',
-          ['Firomsa Abdi', 'Full Stack Developer & Graphic Designer', imageUrl]
+          ['Firomsa Abdi', 'Full Stack Developer & Software Engineer', imageUrl]
         );
       } else {
         await db.query('UPDATE profile SET about_image = ? WHERE id = ?', [imageUrl, existing[0].id]);

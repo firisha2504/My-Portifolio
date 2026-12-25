@@ -857,7 +857,7 @@ const CinematicIntro = ({ isOpen, onComplete, hasPython = false }) => {
         <FSLogo size={136} />
         <div className="intro-logo-caption">
           <span className="intro-logo-name">FIROMSA ABDI</span>
-          <span className="intro-logo-role">Developer · Designer · Problem Solver</span>
+          <span className="intro-logo-role">Full Stack Developer · Software Engineer</span>
         </div>
       </div>
 

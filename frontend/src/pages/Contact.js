@@ -25,7 +25,7 @@ const Contact = ({ siteSettings = {} }) => {
   const [inlineError, setInlineError] = useState('');
 
   usePageMeta({
-    title: 'Contact | Firomsa Abdi — Full Stack Developer & Graphic Designer',
+    title: 'Contact | Firomsa Abdi — Full Stack Developer & Software Engineer',
     description: 'Get in touch with Firomsa Abdi for software development projects, design work, and creative collaborations.',
     path: '/contact',
   });
@@ -113,7 +113,7 @@ const Contact = ({ siteSettings = {} }) => {
             <h1 className="ct-title">Let's Build Something Great Together</h1>
 
             <p className="ct-desc">
-              I welcome software development projects, UI/UX and graphic design work, and creative collaborations. Share your idea or project goals and I'll get back to you promptly.
+              I welcome full-stack web development projects, backend/API engineering, database architecture, and software collaborations. Share your idea or project goals and I'll get back to you promptly.
             </p>
 
             {avail && (
@@ -296,7 +296,7 @@ const Contact = ({ siteSettings = {} }) => {
                   id="contact-subject"
                   type="text"
                   name="subject"
-                  placeholder="Web development, branding, collaboration..."
+                  placeholder="Web application, REST API, collaboration..."
                   value={formData.subject}
                   onChange={handleChange}
                 />

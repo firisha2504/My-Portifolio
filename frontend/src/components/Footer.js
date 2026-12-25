@@ -27,11 +27,11 @@ const Footer = ({ siteSettings = {} }) => {
               <FSLogo size={30} />
               <div>
                 <strong>Firomsa Abdi</strong>
-                <span>Full Stack Developer &amp; Graphic Designer</span>
+                <span>Full Stack Developer &amp; Software Engineer</span>
               </div>
             </Link>
             <p className="ft-brand-desc">
-              Building modern web applications and creating meaningful digital experiences through development and design.
+              Building modern full-stack web applications, reliable REST APIs, and scalable database-driven software solutions.
             </p>
 
             {hasSocials && (
@@ -68,7 +68,6 @@ const Footer = ({ siteSettings = {} }) => {
               <li><Link to="/">Home</Link></li>
               <li><Link to="/about">About</Link></li>
               <li><Link to="/projects">Projects</Link></li>
-              <li><Link to="/designs">Design Gallery</Link></li>
               <li><Link to="/resume">Resume</Link></li>
               <li><Link to="/contact">Contact</Link></li>
             </ul>

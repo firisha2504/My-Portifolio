@@ -10,7 +10,6 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
-import DesignGallery from './pages/DesignGallery';
 import RecruiterView from './pages/RecruiterView';
 import Resume from './pages/Resume';
 import Contact from './pages/Contact';
@@ -81,7 +80,6 @@ function AppContent({
         <Route path="/about" element={<About />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:slug" element={<ProjectDetail />} />
-        <Route path="/designs" element={<DesignGallery />} />
         <Route path="/recruiter" element={<RecruiterView />} />
         <Route path="/resume" element={<Resume />} />
         <Route path="/contact" element={<Contact siteSettings={siteSettings} />} />

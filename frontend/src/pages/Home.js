@@ -25,11 +25,11 @@ import './Home.css';
 
 const roles = [
   'Full Stack Developer',
-  'Graphic Designer',
-  'Creative Problem Solver',
-  'React.js Enthusiast',
-  'Node.js Developer',
-  'Clean Code Advocate',
+  'Software Engineer',
+  'Frontend Developer',
+  'Backend & API Developer',
+  'React.js & Node.js Developer',
+  'Database-Driven Web Solutions',
 ];
 
 const NAME = 'Firomsa Abdi';
@@ -52,7 +52,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
   const [emailCopied, setEmailCopied] = useState(false);
 
   usePageMeta({
-    title: siteSettings.seo_title || 'Firomsa Abdi | Full Stack Developer & Graphic Designer',
+    title: siteSettings.seo_title || 'Firomsa Abdi | Full Stack Developer & Software Engineer',
     description: siteSettings.seo_description || undefined,
     image: siteSettings.seo_og_image || undefined,
     path: '/',
@@ -60,7 +60,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: profile?.name || NAME,
-      jobTitle: 'Full Stack Developer & Graphic Designer',
+      jobTitle: 'Full Stack Developer & Software Engineer',
       url: 'https://firo-portifolio.vercel.app/',
     },
   });
@@ -79,7 +79,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
   // Typewriter effect for roles
   useEffect(() => {
     if (prefersReduced) {
-      setDisplayed('Full Stack Developer · Graphic Designer');
+      setDisplayed('Full Stack Developer · Software Engineer');
       return;
     }
     const current = roles[roleIndex];
@@ -230,7 +230,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
             <div className="hero-content">
               <div className="hero-eyebrow-chip">
                 <span className="hero-status-dot" aria-hidden="true" />
-                <span>Full Stack Developer &amp; Graphic Designer · {avail.label}</span>
+                <span>Full Stack Developer &amp; Software Engineer · {avail.label}</span>
               </div>
 
               <h1 className="hero-heading">
@@ -253,10 +253,10 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
               <div className="hero-tags" aria-label="Core technologies">
                 <span><TechIcon name="React" size={13} /> React.js</span>
                 <span><TechIcon name="Node.js" size={13} /> Node.js</span>
-                <span><TechIcon name="Express" size={13} /> Express</span>
+                <span><TechIcon name="Express" size={13} /> Express.js</span>
                 <span><TechIcon name="MySQL" size={13} /> MySQL</span>
-                <span><TechIcon name="Photoshop" size={13} /> Photoshop</span>
-                <span><TechIcon name="Illustrator" size={13} /> Illustrator</span>
+                <span><TechIcon name="PostgreSQL" size={13} /> PostgreSQL</span>
+                <span><TechIcon name="JavaScript" size={13} /> JavaScript</span>
               </div>
 
               <div className="hero-buttons">
@@ -287,7 +287,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                     <div className="hero-portrait-placeholder" aria-label={profile?.name || NAME}>
                       <FSLogo size={76} />
                       <span>{profile?.name || NAME}</span>
-                      <small>Developer &amp; Designer</small>
+                      <small>Software Engineer</small>
                     </div>
                   )}
                 </div>
@@ -322,7 +322,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
           <div className="about-content">
             <AboutShowcase profile={profile} siteSettings={siteSettings} showHeader />
 
-            {/* Dual-Identity Showcase: Developer | Dual Craft | Designer */}
+            {/* Engineering Focus Areas: Frontend & Backend/Database */}
             <AboutSplit />
 
             {/* Clean 4-Card Tech Stack Showcase */}
@@ -429,7 +429,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
           <div className="view-all-projects" style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/projects" className="btn-outline">View All Projects</Link>
-            <Link to="/designs" className="btn-outline">Graphic Design Gallery →</Link>
           </div>
         </div>
       </section>
