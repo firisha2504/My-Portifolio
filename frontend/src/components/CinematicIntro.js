@@ -139,7 +139,7 @@ function drawFSLogoMask(ctx, w, h) {
   ctx.font = '800 22px "Space Grotesk", "Inter", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('FS', 0, 1.5);
+  ctx.fillText('FA', 0, 1.5);
 
   ctx.restore();
 }

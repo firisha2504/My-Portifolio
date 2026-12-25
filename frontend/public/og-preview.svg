@@ -18,7 +18,7 @@
   <rect width="1200" height="630" fill="url(#glow)"/>
   <g transform="translate(880, 195)">
     <path d="M120 0L224 60V180L120 240L16 180V60L120 0Z" fill="#071224" stroke="url(#accent)" stroke-width="6"/>
-    <text x="120" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="84" fill="#ffffff">FS</text>
+    <text x="120" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="84" fill="#ffffff">FA</text>
   </g>
   <text x="90" y="210" font-family="monospace" font-size="24" letter-spacing="5" fill="#38bdf8">FIROMSA.DEV</text>
   <text x="90" y="305" font-family="Arial, sans-serif" font-weight="800" font-size="76" fill="#ffffff">Firomsa Abdi</text>
