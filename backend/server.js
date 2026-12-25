@@ -1,8 +1,8 @@
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
+const { createCorsMiddleware } = require('./config/cors');
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const projectRoutes = require('./routes/projectRoutes');
@@ -19,28 +19,11 @@ const app = express();
 // Trust proxy for Render/Railway deployment
 app.set('trust proxy', 1);
 
-// Middleware
-const allowedOrigins = [
-  'http://localhost:3000',
-  'https://firo-portfolio.vercel.app',
-  'https://firo-portifolio.vercel.app',
-  'https://my-portifolio-three-theta.vercel.app', // Old URL (keep for safety)
-  process.env.CLIENT_URL
-].filter(Boolean);
+// CORS middleware MUST run before body parsers, rate limiters, and routes
+const corsMiddleware = createCorsMiddleware();
+app.use(corsMiddleware);
+app.options('*', corsMiddleware);
 
-app.use(cors({ 
-  origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps or Postman)
-    if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true 
-}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
