@@ -1,7 +1,7 @@
 .rv-page {
   padding: 4.5rem 0 5rem;
   min-height: 100vh;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .rv-header {

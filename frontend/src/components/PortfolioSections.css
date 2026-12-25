@@ -1,11 +1,11 @@
 /* Shared styling for Services, Timeline, Testimonials & SkillsMatrix */
 .ps-section {
   padding: 4.5rem 0;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .ps-section.ps-alt {
-  background: var(--bg-secondary);
+  background: rgba(15, 15, 18, 0.34);
 }
 
 /* Services */

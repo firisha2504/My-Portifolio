@@ -11,8 +11,8 @@
 :root {
   --bg-primary: #09090b;
   --bg-secondary: #0f0f12;
-  --bg-card: #121216;
-  --bg-elevated: #18181d;
+  --bg-card: rgba(18, 18, 22, 0.8);
+  --bg-elevated: rgba(24, 24, 29, 0.86);
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
@@ -42,8 +42,8 @@
 [data-theme="light"] {
   --bg-primary: #ffffff;
   --bg-secondary: #fafafa;
-  --bg-card: #ffffff;
-  --bg-elevated: #f4f4f5;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-elevated: rgba(244, 244, 245, 0.92);
   --text-primary: #09090b;
   --text-secondary: #52525b;
   --text-muted: #71717a;
@@ -78,7 +78,56 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
   overflow-x: hidden;
   width: 100%;
+  min-height: 100vh;
   position: relative;
+}
+
+/* Fixed full-viewport portfolio background image + readability veil */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+body::before {
+  z-index: -2;
+  background-image: url('./assets/portfolio-bg.jpg');
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+
+body::after {
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.38) 0%,
+    rgba(9, 9, 11, 0.56) 50%,
+    rgba(9, 9, 11, 0.72) 100%
+  );
+}
+
+[data-theme="light"] body::before {
+  opacity: 0.14;
+  filter: invert(1) grayscale(1);
+}
+
+[data-theme="light"] body::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(250, 250, 250, 0.9) 50%,
+    rgba(255, 255, 255, 0.94) 100%
+  );
+}
+
+/* Keep the Admin Console solid and distraction-free */
+.adm-shell {
+  background: var(--bg-primary);
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3, h4 {

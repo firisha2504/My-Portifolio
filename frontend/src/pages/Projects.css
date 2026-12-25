@@ -1,6 +1,6 @@
 .projects {
   padding: 4.5rem 0 5rem;
-  background-color: var(--bg-primary);
+  background-color: transparent;
   min-height: 100vh;
 }
 
