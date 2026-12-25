@@ -20,6 +20,7 @@ const optionalAuth = (req, _res, next) => {
 // Public endpoints
 router.get('/repos', optionalAuth, github.getRepos);
 router.get('/profile', optionalAuth, github.getProfile);
+router.get('/contributions', optionalAuth, github.getContributions);
 
 // Admin-only management endpoints
 router.get('/admin/overview', protect, authorize('admin'), github.getAdminOverview);

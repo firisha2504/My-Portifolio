@@ -1,0 +1,291 @@
+/* ============================================================
+   GITHUB ACTIVITY — CONTRIBUTION CALENDAR HEATMAP
+   Dark navy card + authentic GitHub green intensity levels
+   ============================================================ */
+
+.ghc-card {
+  --ghc-cell: 12px;
+  --ghc-gap: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.ghc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.ghc-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.ghc-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.ghc-meta-line {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.ghc-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ghc-profile-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.ghc-warning {
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  background: rgba(229, 193, 88, 0.08);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+}
+
+/* Horizontal scroll wrapper for mobile/tablet */
+.ghc-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.45rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.ghc-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ghc-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.ghc-calendar {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: max-content;
+}
+
+.ghc-weekdays {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ghc-gap);
+  padding-right: 2px;
+}
+
+.ghc-month-spacer {
+  height: 16px;
+  margin-bottom: 2px;
+}
+
+.ghc-weekday {
+  height: var(--ghc-cell);
+  line-height: var(--ghc-cell);
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.ghc-grid-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.ghc-months {
+  display: grid;
+  column-gap: var(--ghc-gap);
+  height: 16px;
+  margin-bottom: 4px;
+}
+
+.ghc-month-label {
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.ghc-weeks {
+  display: flex;
+  gap: var(--ghc-gap);
+}
+
+.ghc-week-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ghc-gap);
+}
+
+/* Heatmap Squares */
+.ghc-cell {
+  width: var(--ghc-cell);
+  height: var(--ghc-cell);
+  padding: 0;
+  border-radius: 2.5px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: block;
+  cursor: pointer;
+  transition: transform 0.12s ease, outline-color 0.12s ease;
+}
+
+.ghc-cell.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ghc-cell:hover,
+.ghc-cell:focus-visible,
+.ghc-cell.is-active {
+  outline: 1.5px solid var(--cyan);
+  outline-offset: 1px;
+  transform: scale(1.12);
+}
+
+/* Authentic GitHub Dark Mode Green Levels */
+.ghc-cell.level-0 { background: #161b22; }
+.ghc-cell.level-1 { background: #0e4429; }
+.ghc-cell.level-2 { background: #006d32; }
+.ghc-cell.level-3 { background: #26a641; }
+.ghc-cell.level-4 { background: #39d353; }
+
+/* Authentic GitHub Light Mode Green Levels */
+[data-theme="light"] .ghc-cell {
+  border-color: rgba(27, 31, 35, 0.06);
+}
+[data-theme="light"] .ghc-cell.level-0 { background: #ebedf0; }
+[data-theme="light"] .ghc-cell.level-1 { background: #9be9a8; }
+[data-theme="light"] .ghc-cell.level-2 { background: #40c463; }
+[data-theme="light"] .ghc-cell.level-3 { background: #30a14e; }
+[data-theme="light"] .ghc-cell.level-4 { background: #216e39; }
+
+/* Footer: Tooltip Status + Legend */
+.ghc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.ghc-tooltip-bar strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ghc-hint {
+  color: var(--text-secondary);
+}
+
+.ghc-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.ghc-legend .ghc-cell {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Loading & Error States */
+.ghc-skeleton {
+  padding: 0.5rem 0;
+}
+
+.ghc-skel-grid {
+  width: 100%;
+  height: 112px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--bg-secondary) 25%, rgba(148, 163, 184, 0.14) 50%, var(--bg-secondary) 75%);
+  background-size: 200% 100%;
+  animation: ghcPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ghcPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ghc-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ghc-error p {
+  margin: 0;
+}
+
+.ghc-retry-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 7px;
+  background: var(--cyan);
+  color: #06101f;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .ghc-card {
+    --ghc-cell: 10px;
+    --ghc-gap: 2.5px;
+    padding: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghc-skel-grid {
+    animation: none;
+  }
+  .ghc-cell {
+    transition: none;
+  }
+}

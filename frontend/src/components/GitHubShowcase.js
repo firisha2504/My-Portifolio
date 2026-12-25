@@ -6,6 +6,7 @@ import { getProjectPath } from '../utils/slug';
 import { trackEvent } from '../utils/analytics';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { useInView } from '../utils/useInView';
+import GitHubContributionCalendar from './GitHubContributionCalendar';
 import './GitHubShowcase.css';
 
 const LANGUAGE_COLORS = {
@@ -372,6 +373,9 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
             </a>
           </div>
         )}
+
+        {/* Real-time 12-month GitHub Activity Contribution Calendar */}
+        <GitHubContributionCalendar username={username} />
 
         {meta.warning && (
           <div className="gh-notice" role="status">

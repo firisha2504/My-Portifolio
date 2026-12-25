@@ -6,6 +6,7 @@ const {
   normalizeUsername,
   sanitizeHttpUrl,
   fetchGitHubData,
+  fetchContributionCalendar,
   mergeReposWithOverrides,
   filterAndSortRepos,
   clearCache,
@@ -311,6 +312,59 @@ exports.getProfile = async (req, res, next) => {
       return res.status(error.statusCode).json({
         success: false,
         code: error.code || 'GITHUB_ERROR',
+        message: error.message,
+      });
+    }
+    return next(error);
+  }
+};
+
+/**
+ * GET /api/github/contributions
+ * Public endpoint returning real 12-month GitHub contribution calendar data (cached 15 min).
+ */
+exports.getContributions = async (req, res, next) => {
+  try {
+    const settings = await loadSettings();
+    const isAdmin = req.user?.role === 'admin';
+
+    if (!settings.enabled && !isAdmin) {
+      return res.json({
+        success: true,
+        enabled: false,
+        data: null,
+        meta: { cached: false, stale: false, fetched_at: null, warning: null },
+      });
+    }
+
+    const forceRefresh = req.query.refresh === '1' && isAdmin;
+    const result = await fetchContributionCalendar(settings.username, {
+      forceRefresh,
+      autoSync: settings.auto_sync,
+    });
+
+    return res.json({
+      success: true,
+      enabled: settings.enabled,
+      data: {
+        username: result.username,
+        total: result.total,
+        contributions: result.contributions,
+      },
+      meta: {
+        source: result.source,
+        cached: result.cached,
+        stale: result.stale,
+        fetched_at: result.fetched_at,
+        cache_expires_at: result.cache_expires_at,
+        warning: result.warning,
+      },
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        success: false,
+        code: error.code || 'GITHUB_CONTRIBUTIONS_ERROR',
         message: error.message,
       });
     }

@@ -5,8 +5,9 @@ const GITHUB_API_BASE = 'https://api.github.com';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const REQUEST_TIMEOUT_MS = 8000;
 
-// In-memory cache keyed by normalized lowercase username
+// In-memory caches keyed by normalized lowercase username
 const cache = new Map();
+const contributionCache = new Map();
 
 function buildHeaders() {
   const headers = {
@@ -127,10 +128,242 @@ function getCacheEntry(username) {
 
 function clearCache(username) {
   if (username) {
-    cache.delete(normalizeUsername(username).toLowerCase());
+    const key = normalizeUsername(username).toLowerCase();
+    cache.delete(key);
+    contributionCache.delete(key);
   } else {
     cache.clear();
+    contributionCache.clear();
   }
+}
+
+/**
+ * Computes normalized 0-4 GitHub intensity level from a daily count.
+ */
+function levelFromCount(count) {
+  const n = Number(count) || 0;
+  if (n <= 0) return 0;
+  if (n <= 2) return 1;
+  if (n <= 5) return 2;
+  if (n <= 9) return 3;
+  return 4;
+}
+
+/**
+ * Parses the official public GitHub contributions HTML fragment
+ * (`https://github.com/users/:username/contributions`) as a resilient fallback.
+ */
+function parseContributionsHtml(html) {
+  if (typeof html !== 'string' || !html.includes('data-date=')) return null;
+
+  // Build map from cell id -> contribution count from <tool-tip> labels
+  const tooltipCounts = new Map();
+  const tooltipRe = /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/gi;
+  let tm;
+  while ((tm = tooltipRe.exec(html)) !== null) {
+    const targetId = tm[1];
+    const text = tm[2].replace(/<[^>]+>/g, '').trim();
+    if (/^no contributions/i.test(text)) {
+      tooltipCounts.set(targetId, 0);
+    } else {
+      const numMatch = text.match(/(\d[\d,]*)\s+contribution/i);
+      if (numMatch) {
+        tooltipCounts.set(targetId, Number(numMatch[1].replace(/,/g, '')) || 0);
+      }
+    }
+  }
+
+  const dayMap = new Map();
+  const tdRe = /<td\b[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*>/gi;
+  let dm;
+  while ((dm = tdRe.exec(html)) !== null) {
+    const tag = dm[0];
+    const date = dm[1];
+    const levelMatch = tag.match(/data-level="([0-4])"/);
+    const idMatch = tag.match(/id="([^"]+)"/);
+    const level = levelMatch ? Number(levelMatch[1]) : 0;
+    const count = idMatch && tooltipCounts.has(idMatch[1])
+      ? tooltipCounts.get(idMatch[1])
+      : 0;
+    dayMap.set(date, { date, count, level });
+  }
+
+  if (dayMap.size === 0) return null;
+
+  const days = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  const headingMatch = html.match(/(\d[\d,]*)\s+contributions?\s+in\s+the\s+last\s+year/i);
+  const summed = days.reduce((acc, d) => acc + d.count, 0);
+  const total = headingMatch ? Number(headingMatch[1].replace(/,/g, '')) : summed;
+
+  return { days, total };
+}
+
+/**
+ * Fetches real 12-month GitHub contribution calendar data with 15-min caching.
+ * Source priority:
+ *   1. Official GitHub GraphQL API (when server-side GITHUB_TOKEN is configured)
+ *   2. Public contributions JSON API (github-contributions-api.jogruber.de)
+ *   3. Official public GitHub contributions HTML endpoint
+ * Never exposes tokens or fabricates contribution counts.
+ */
+async function fetchContributionCalendar(username, { forceRefresh = false, autoSync = true, client = axios } = {}) {
+  const cleanUser = normalizeUsername(username);
+  const key = cleanUser.toLowerCase();
+  const now = Date.now();
+  const existing = contributionCache.get(key);
+  const isFresh = existing && now - existing.fetchedAt < CACHE_TTL_MS;
+
+  if (existing && !forceRefresh && (isFresh || !autoSync)) {
+    return {
+      username: cleanUser,
+      total: existing.total,
+      contributions: existing.contributions,
+      source: existing.source,
+      cached: true,
+      stale: !isFresh,
+      fetched_at: new Date(existing.fetchedAt).toISOString(),
+      cache_expires_at: new Date(existing.fetchedAt + CACHE_TTL_MS).toISOString(),
+      warning: !isFresh && !autoSync ? 'Automatic syncing is disabled; showing last cached contribution graph.' : null,
+    };
+  }
+
+  const attempts = [];
+
+  // 1. Official GitHub GraphQL API if server-side token is set
+  if (process.env.GITHUB_TOKEN) {
+    attempts.push(async () => {
+      const query = `
+        query($login: String!) {
+          user(login: $login) {
+            contributionsCollection {
+              contributionCalendar {
+                totalContributions
+                weeks {
+                  contributionDays {
+                    date
+                    contributionCount
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+      const res = await client.post(
+        'https://api.github.com/graphql',
+        { query, variables: { login: cleanUser } },
+        { headers: buildHeaders(), timeout: REQUEST_TIMEOUT_MS }
+      );
+      const calendar = res?.data?.data?.user?.contributionsCollection?.contributionCalendar;
+      if (!calendar || !Array.isArray(calendar.weeks)) {
+        throw new Error('Unexpected GraphQL contribution response');
+      }
+      const contributions = calendar.weeks
+        .flatMap((w) => (Array.isArray(w.contributionDays) ? w.contributionDays : []))
+        .map((d) => ({
+          date: d.date,
+          count: Number(d.contributionCount || 0),
+          level: levelFromCount(d.contributionCount),
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      return {
+        total: Number(calendar.totalContributions || 0),
+        contributions,
+        source: 'github_graphql',
+      };
+    });
+  }
+
+  // 2. Public structured contributions JSON API (exact lastYear daily counts)
+  attempts.push(async () => {
+    const res = await client.get(
+      `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(cleanUser)}`,
+      { params: { y: 'last' }, timeout: REQUEST_TIMEOUT_MS }
+    );
+    const list = res?.data?.contributions;
+    if (!Array.isArray(list) || list.length === 0) {
+      throw new Error('Empty contributions JSON response');
+    }
+    const contributions = list
+      .filter((d) => d && typeof d.date === 'string')
+      .map((d) => ({
+        date: d.date,
+        count: Number(d.count || 0),
+        level: Math.min(4, Math.max(0, Number(d.level ?? levelFromCount(d.count)))),
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const apiTotal = res?.data?.total?.lastYear;
+    const total = Number.isFinite(Number(apiTotal))
+      ? Number(apiTotal)
+      : contributions.reduce((acc, d) => acc + d.count, 0);
+
+    return { total, contributions, source: 'public_contributions_api' };
+  });
+
+  // 3. Official public GitHub contributions HTML fragment fallback
+  attempts.push(async () => {
+    const res = await client.get(
+      `https://github.com/users/${encodeURIComponent(cleanUser)}/contributions`,
+      {
+        headers: { 'User-Agent': 'Firomsa-Portfolio-Backend', Accept: 'text/html' },
+        timeout: REQUEST_TIMEOUT_MS,
+      }
+    );
+    const parsed = parseContributionsHtml(res?.data);
+    if (!parsed) {
+      throw new Error('Unable to parse GitHub contributions HTML');
+    }
+    return { total: parsed.total, contributions: parsed.days, source: 'github_public_html' };
+  });
+
+  for (const runAttempt of attempts) {
+    try {
+      const data = await runAttempt();
+      const entry = {
+        total: data.total,
+        contributions: data.contributions,
+        source: data.source,
+        fetchedAt: Date.now(),
+      };
+      contributionCache.set(key, entry);
+      return {
+        username: cleanUser,
+        total: entry.total,
+        contributions: entry.contributions,
+        source: entry.source,
+        cached: false,
+        stale: false,
+        fetched_at: new Date(entry.fetchedAt).toISOString(),
+        cache_expires_at: new Date(entry.fetchedAt + CACHE_TTL_MS).toISOString(),
+        warning: null,
+      };
+    } catch (_) {
+      // Try next upstream source gracefully
+    }
+  }
+
+  // Fallback to stale cache if every upstream failed
+  if (existing) {
+    return {
+      username: cleanUser,
+      total: existing.total,
+      contributions: existing.contributions,
+      source: existing.source,
+      cached: true,
+      stale: true,
+      fetched_at: new Date(existing.fetchedAt).toISOString(),
+      cache_expires_at: new Date(existing.fetchedAt + CACHE_TTL_MS).toISOString(),
+      warning: 'GitHub contribution service is temporarily busy. Showing last cached data.',
+    };
+  }
+
+  throw createServiceError(
+    'Unable to load GitHub contribution data right now. Please try again later.',
+    503,
+    { code: 'GITHUB_CONTRIBUTIONS_UNAVAILABLE' }
+  );
 }
 
 /**
@@ -358,7 +591,10 @@ module.exports = {
   sanitizeHttpUrl,
   normalizeRepo,
   normalizeProfile,
+  levelFromCount,
+  parseContributionsHtml,
   fetchGitHubData,
+  fetchContributionCalendar,
   mergeReposWithOverrides,
   filterAndSortRepos,
   getCacheEntry,
