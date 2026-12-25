@@ -4,7 +4,6 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import CinematicIntro from './components/CinematicIntro';
-import CustomCursor from './components/CustomCursor';
 import CommandPalette from './components/CommandPalette';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -25,8 +24,6 @@ import './App.css';
 function AppContent({
   theme,
   toggleTheme,
-  cursorEnabled,
-  toggleCursor,
   onReplayIntro,
   hasPython,
   setHasPython,
@@ -55,7 +52,6 @@ function AppContent({
 
   return (
     <>
-      {!isDashboard && !isAuthPage && <CustomCursor enabled={cursorEnabled} />}
       {!isDashboard && !isAuthPage && (
         <CommandPalette
           isOpen={paletteOpen}
@@ -69,8 +65,6 @@ function AppContent({
         <Navbar
           theme={theme}
           toggleTheme={toggleTheme}
-          cursorEnabled={cursorEnabled}
-          toggleCursor={toggleCursor}
           onReplayIntro={onReplayIntro}
           onOpenPalette={() => setPaletteOpen(true)}
         />
@@ -101,35 +95,8 @@ function App() {
   const [hasPython, setHasPython] = useState(false);
   const [siteSettings, setSiteSettings] = useState({});
 
-  const [cursorEnabled, setCursorEnabled] = useState(() => {
-    try {
-      const saved = localStorage.getItem('fs_cursor_enabled');
-      // Default off for a clean, distraction-free reading experience
-      return saved === '1';
-    } catch (_) {
-      return false;
-    }
-  });
-
-  const [showIntro, setShowIntro] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const path = window.location.pathname;
-    if (
-      path.startsWith('/dashboard') ||
-      path.startsWith('/login') ||
-      path.startsWith('/reset-password') ||
-      path.startsWith('/projects/') ||
-      path.startsWith('/resume') ||
-      path.startsWith('/recruiter')
-    ) {
-      return false;
-    }
-    try {
-      return sessionStorage.getItem('fs_intro_seen') !== '1';
-    } catch (_) {
-      return true;
-    }
-  });
+  // Default off for instant page loads; still playable on demand via Navbar replay button or Ctrl+K
+  const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -158,16 +125,6 @@ function App() {
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 
-  const toggleCursor = () => {
-    setCursorEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('fs_cursor_enabled', next ? '1' : '0');
-      } catch (_) {}
-      return next;
-    });
-  };
-
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     setShowIntro(true);
@@ -188,8 +145,6 @@ function App() {
         <AppContent
           theme={theme}
           toggleTheme={toggleTheme}
-          cursorEnabled={cursorEnabled}
-          toggleCursor={toggleCursor}
           onReplayIntro={handleReplayIntro}
           hasPython={hasPython}
           setHasPython={setHasPython}

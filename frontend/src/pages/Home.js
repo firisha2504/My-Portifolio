@@ -4,10 +4,8 @@ import API from '../utils/api';
 import { matchesTechFilter, TechIcon } from '../utils/techIcons';
 import { availabilityMeta } from '../utils/slug';
 import { usePageMeta } from '../utils/seo';
-import { useReducedMotion } from '../utils/useReducedMotion';
 import FSLogo from '../components/FSLogo';
 import AboutShowcase from '../components/AboutShowcase';
-import AboutSplit from '../components/AboutSplit';
 import SkillsMatrix from '../components/SkillsMatrix';
 import ServicesSection from '../components/ServicesSection';
 import TimelineSection from '../components/TimelineSection';
@@ -23,15 +21,6 @@ import ProjectDetailModal from '../components/ProjectDetailModal';
 import GitHubShowcase from '../components/GitHubShowcase';
 import './Home.css';
 
-const roles = [
-  'Full Stack Developer',
-  'Software Engineer',
-  'Frontend Developer',
-  'Backend & API Developer',
-  'React.js & Node.js Developer',
-  'Database-Driven Web Solutions',
-];
-
 const NAME = 'Firomsa Abdi';
 
 const Home = ({ onDetectPython, siteSettings = {} }) => {
@@ -41,11 +30,6 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
   const [services, setServices] = useState([]);
   const [timeline, setTimeline] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [displayedName, setDisplayedName] = useState('');
-  const [isDeletingName, setIsDeletingName] = useState(false);
   const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [contactStatus, setContactStatus] = useState(null);
   const [contactLoading, setContactLoading] = useState(false);
@@ -69,57 +53,11 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
   const [selectedTech, setSelectedTech] = useState('');
   const [activeProject, setActiveProject] = useState(null);
   const [viewMode, setViewMode] = useProjectViewMode('grid');
-  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     fetchAllData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Typewriter effect for roles
-  useEffect(() => {
-    if (prefersReduced) {
-      setDisplayed('Full Stack Developer · Software Engineer');
-      return;
-    }
-    const current = roles[roleIndex];
-    let timeout;
-
-    if (!isDeleting && displayed.length < current.length) {
-      timeout = setTimeout(() => setDisplayed(current.slice(0, displayed.length + 1)), 75);
-    } else if (!isDeleting && displayed.length === current.length) {
-      timeout = setTimeout(() => setIsDeleting(true), 1750);
-    } else if (isDeleting && displayed.length > 0) {
-      timeout = setTimeout(() => setDisplayed(current.slice(0, displayed.length - 1)), 42);
-    } else if (isDeleting && displayed.length === 0) {
-      setIsDeleting(false);
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayed, isDeleting, roleIndex, prefersReduced]);
-
-  // Typewriter effect for name
-  useEffect(() => {
-    const name = profile?.name || NAME;
-    if (prefersReduced) {
-      setDisplayedName(name);
-      return;
-    }
-    let timeout;
-
-    if (!isDeletingName && displayedName.length < name.length) {
-      timeout = setTimeout(() => setDisplayedName(name.slice(0, displayedName.length + 1)), 150);
-    } else if (!isDeletingName && displayedName.length === name.length) {
-      timeout = setTimeout(() => setIsDeletingName(true), 3200);
-    } else if (isDeletingName && displayedName.length > 0) {
-      timeout = setTimeout(() => setDisplayedName(name.slice(0, displayedName.length - 1)), 100);
-    } else if (isDeletingName && displayedName.length === 0) {
-      timeout = setTimeout(() => setIsDeletingName(false), 550);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayedName, isDeletingName, profile, prefersReduced]);
 
   const fetchAllData = async () => {
     try {
@@ -234,15 +172,11 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
               </div>
 
               <h1 className="hero-heading">
-                Hi, I'm{' '}
-                <span className="hero-name">
-                  {displayedName || NAME}
-                </span>
+                Hi, I'm <span className="hero-name">{profile?.name || NAME}</span>
               </h1>
 
-              <div className="typewriter-wrapper" aria-live="polite">
-                <span className="typewriter-text">{displayed}</span>
-                {!prefersReduced && <span className="typewriter-cursor" aria-hidden="true">|</span>}
+              <div className="typewriter-wrapper">
+                <span className="typewriter-text">{profile?.title || 'Full Stack Developer & Software Engineer'}</span>
               </div>
 
               <p className="hero-bio">
@@ -322,10 +256,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
           <div className="about-content">
             <AboutShowcase profile={profile} siteSettings={siteSettings} showHeader />
 
-            {/* Engineering Focus Areas: Frontend & Backend/Database */}
-            <AboutSplit />
-
-            {/* Clean 4-Card Tech Stack Showcase */}
+            {/* Clean Tech Stack Showcase */}
             <SkillsMatrix
               skills={skills}
               projects={projects}
@@ -433,8 +364,8 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
         </div>
       </section>
 
-      {/* Live Public GitHub Repositories Showcase */}
-      <GitHubShowcase id="github" limit={6} showViewAllPageLink />
+      {/* Live Public GitHub Activity & Selected Repositories */}
+      <GitHubShowcase id="github" limit={3} showViewAllPageLink />
 
       {/* Genuine Client Testimonials, Review Submission & Live Reactions */}
       <TestimonialsSection />

@@ -86,58 +86,56 @@ const Dashboard = ({ theme, toggleTheme }) => {
         </div>
 
         <nav className="adm-nav" aria-label="Admin navigation">
-          <div className="adm-nav-group">Workspace</div>
+          <div className="adm-nav-group">Dashboard</div>
           <Link to="/dashboard" onClick={closeMobile} className={isExactOrSub('/dashboard') ? 'active' : ''}>
             Overview
           </Link>
-          <Link to="/dashboard/analytics" onClick={closeMobile} className={isExactOrSub('/dashboard/analytics') ? 'active' : ''}>
-            Analytics
+          <Link to="/dashboard/contacts" onClick={closeMobile} className={isExactOrSub('/dashboard/contacts') ? 'active' : ''}>
+            <span>Messages</span>
+            {unreadCount > 0 && <span className="adm-unread-pill">{unreadCount}</span>}
           </Link>
 
-          <div className="adm-nav-group">Portfolio</div>
+          <div className="adm-nav-group">Content</div>
           <Link to="/dashboard/projects" onClick={closeMobile} className={isExactOrSub('/dashboard/projects') ? 'active' : ''}>
             Projects
           </Link>
           <Link to="/dashboard/featured" onClick={closeMobile} className={isExactOrSub('/dashboard/featured') ? 'active' : ''}>
-            Featured Projects
+            Featured
           </Link>
           <Link to="/dashboard/github" onClick={closeMobile} className={isExactOrSub('/dashboard/github') ? 'active' : ''}>
-            GitHub Integration
+            GitHub
           </Link>
           <Link to="/dashboard/skills" onClick={closeMobile} className={isExactOrSub('/dashboard/skills') ? 'active' : ''}>
-            Technologies
-          </Link>
-
-          <div className="adm-nav-group">Profile &amp; Brand</div>
-          <Link to="/dashboard/resume" onClick={closeMobile} className={isExactOrSub('/dashboard/resume') ? 'active' : ''}>
-            Resume / CV
-          </Link>
-          <Link to="/dashboard/timeline" onClick={closeMobile} className={isExactOrSub('/dashboard/timeline') ? 'active' : ''}>
-            Experience &amp; Education
-          </Link>
-          <Link to="/dashboard/services" onClick={closeMobile} className={isExactOrSub('/dashboard/services') ? 'active' : ''}>
-            Services
+            Skills
           </Link>
           <Link to="/dashboard/testimonials" onClick={closeMobile} className={isExactOrSub('/dashboard/testimonials') ? 'active' : ''}>
             Testimonials
           </Link>
-          <Link to="/dashboard/availability" onClick={closeMobile} className={isExactOrSub('/dashboard/availability') ? 'active' : ''}>
-            Availability
+          <Link to="/dashboard/resume" onClick={closeMobile} className={isExactOrSub('/dashboard/resume') ? 'active' : ''}>
+            Resume / CV
+          </Link>
+          <Link to="/dashboard/timeline" onClick={closeMobile} className={isExactOrSub('/dashboard/timeline') ? 'active' : ''}>
+            Experience
+          </Link>
+          <Link to="/dashboard/services" onClick={closeMobile} className={isExactOrSub('/dashboard/services') ? 'active' : ''}>
+            Services
           </Link>
 
-          <div className="adm-nav-group">Inbox &amp; System</div>
-          <Link to="/dashboard/contacts" onClick={closeMobile} className={isExactOrSub('/dashboard/contacts') ? 'active' : ''}>
-            <span>Contact Messages</span>
-            {unreadCount > 0 && <span className="adm-unread-pill">{unreadCount}</span>}
-          </Link>
+          <div className="adm-nav-group">Settings</div>
           <Link to="/dashboard/profile" onClick={closeMobile} className={isExactOrSub('/dashboard/profile') ? 'active' : ''}>
-            Profile Info
+            Profile
+          </Link>
+          <Link to="/dashboard/availability" onClick={closeMobile} className={isExactOrSub('/dashboard/availability') ? 'active' : ''}>
+            Availability
           </Link>
           <Link to="/dashboard/site-seo" onClick={closeMobile} className={isExactOrSub('/dashboard/site-seo') ? 'active' : ''}>
             Site &amp; SEO
           </Link>
+          <Link to="/dashboard/analytics" onClick={closeMobile} className={isExactOrSub('/dashboard/analytics') ? 'active' : ''}>
+            Analytics
+          </Link>
           <Link to="/dashboard/settings" onClick={closeMobile} className={isExactOrSub('/dashboard/settings') ? 'active' : ''}>
-            Settings
+            Account
           </Link>
         </nav>
 
