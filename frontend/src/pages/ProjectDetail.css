@@ -108,8 +108,8 @@
 }
 
 .pd-cta-primary {
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
-  color: #04101f;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   box-shadow: 0 8px 22px rgba(0, 229, 255, 0.22);
 }
 

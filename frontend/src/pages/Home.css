@@ -2135,7 +2135,7 @@ button.skill-badge-home.is-active {
 
 .home {
   min-height: auto;
-  padding: 4.5rem 0 3.75rem;
+  padding: 3.5rem 0 3.25rem;
   background: var(--bg-primary);
   border-bottom: 1px solid var(--border);
 }
@@ -2145,102 +2145,196 @@ button.skill-badge-home.is-active {
   padding: 0 var(--container-pad) !important;
 }
 
+/* Linear / Vercel Bento Hero Grid */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.78fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.hero-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: none !important;
+}
+
 .hero-eyebrow-chip {
   font-family: inherit !important;
-  font-size: 0.78rem !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
   text-transform: none !important;
-  letter-spacing: 0.01em !important;
-  padding: 0.3rem 0.75rem !important;
-  margin-bottom: 1.1rem !important;
-  border-color: rgba(56, 189, 248, 0.22) !important;
-  background: var(--cyan-soft) !important;
+  letter-spacing: 0 !important;
+  padding: 0.28rem 0.7rem !important;
+  margin-bottom: 1.25rem !important;
+  width: fit-content;
+  border-color: var(--border) !important;
+  background: var(--bg-elevated) !important;
+  color: var(--text-secondary) !important;
+}
+
+.hero-status-dot {
+  background: #10b981 !important;
+  box-shadow: none !important;
 }
 
 .hero-heading {
   font-family: inherit !important;
-  font-size: clamp(2.15rem, 3.8vw, 3.25rem) !important;
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem) !important;
   font-weight: 700 !important;
-  letter-spacing: -0.025em !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.08 !important;
+  margin: 0 0 0.55rem !important;
 }
 
 .hero-name {
   background: none !important;
-  -webkit-text-fill-color: var(--cyan) !important;
-  color: var(--cyan) !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  color: var(--text-primary) !important;
 }
 
 .hero-content .typewriter-wrapper {
   font-family: inherit !important;
-  font-size: clamp(1.05rem, 1.6vw, 1.28rem) !important;
+  font-size: clamp(1rem, 1.4vw, 1.15rem) !important;
   font-weight: 500 !important;
+  color: var(--cyan) !important;
+  margin: 0 0 1.1rem !important;
+  min-height: auto !important;
+}
+
+.hero-content .hero-bio {
+  font-size: 0.96rem !important;
+  line-height: 1.65 !important;
+  color: var(--text-secondary) !important;
+  max-width: 560px !important;
+  margin: 0 0 1.45rem !important;
+}
+
+.hero-content .hero-tags span {
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+  padding: 0.28rem 0.65rem !important;
+  border-radius: 6px !important;
+}
+
+.hero-content .hero-tags span:hover {
+  border-color: var(--border-hover) !important;
   color: var(--text-primary) !important;
-  margin-bottom: 1rem !important;
+  transform: none !important;
 }
 
 .hero-content .hero-cta-primary {
-  background: var(--cyan) !important;
-  color: #06101f !important;
+  background: var(--btn-bg) !important;
+  color: var(--btn-fg) !important;
+  border: 1px solid var(--btn-bg) !important;
   box-shadow: none !important;
-  border: 1px solid var(--cyan) !important;
-  padding: 0.72rem 1.35rem !important;
-  border-radius: 8px !important;
+  padding: 0.68rem 1.25rem !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
 }
 
 .hero-content .hero-cta-primary:hover {
-  transform: translateY(-1px) !important;
+  transform: none !important;
   box-shadow: none !important;
-  opacity: 0.92;
+  opacity: 0.88 !important;
 }
 
 .hero-content .hero-cta-secondary {
   border: 1px solid var(--border) !important;
   background: transparent !important;
-  padding: 0.72rem 1.35rem !important;
-  border-radius: 8px !important;
+  color: var(--text-primary) !important;
+  padding: 0.68rem 1.25rem !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
 }
 
 .hero-content .hero-cta-secondary:hover {
-  border-color: var(--cyan) !important;
-  color: var(--cyan) !important;
-  transform: translateY(-1px) !important;
+  border-color: var(--border-hover) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-elevated) !important;
+  transform: none !important;
+}
+
+/* Right Bento Portrait Card */
+.hero-visual {
+  justify-content: stretch !important;
+  animation: none !important;
 }
 
 .hero-portrait-frame {
-  max-width: 340px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
   transform: none !important;
 }
 
 .hero-portrait-surface {
-  border-radius: 16px !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 360px !important;
+  border-radius: var(--radius-lg) !important;
   border: 1px solid var(--border) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25) !important;
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
 }
 
 [data-theme="light"] .hero-portrait-surface {
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: none !important;
 }
 
+/* Hairline 4-Cell Bento Metrics Strip */
 .home .home-stats {
   max-width: var(--container-max) !important;
-  margin-top: 3rem !important;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
-  gap: 1rem !important;
+  margin-top: 1.25rem !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-card);
 }
 
 .home .home-stat-card {
   background: transparent !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 10px !important;
-  padding: 1.05rem 1rem !important;
+  border: none !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 1.25rem 1.4rem !important;
   box-shadow: none !important;
+  text-align: left !important;
+}
+
+.home .home-stat-card:last-child {
+  border-right: none !important;
 }
 
 .home .stat-number {
   font-family: inherit !important;
-  font-size: 1.85rem !important;
+  font-size: 1.65rem !important;
   font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
   color: var(--text-primary) !important;
+  line-height: 1.15 !important;
+}
+
+.home .stat-text {
+  font-size: 0.78rem !important;
+  color: var(--text-secondary) !important;
+  margin-top: 0.2rem !important;
 }
 
 .home .scroll-indicator {
@@ -2250,7 +2344,16 @@ button.skill-badge-home.is-active {
 .about-section,
 .projects-section,
 .contact-section {
-  padding: 4.5rem 0 !important;
+  padding: 4.25rem 0 !important;
+}
+
+.about-section {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border);
+}
+
+.projects-section {
+  background: var(--bg-primary) !important;
 }
 
 .active-filter-banner {
@@ -2258,17 +2361,65 @@ button.skill-badge-home.is-active {
   margin: 0 auto 1.25rem;
 }
 
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero-portrait-surface {
+    min-height: 300px !important;
+    aspect-ratio: 4 / 4 !important;
+  }
+
+  .hero-content {
+    padding: 1.75rem !important;
+  }
+}
+
 @media (max-width: 768px) {
   .home {
-    padding: 3rem 0 2.75rem !important;
+    padding: 2rem 0 2.25rem !important;
   }
 
   .hero-container {
     padding: 0 18px !important;
   }
 
+  .hero-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-eyebrow-chip {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .hero-portrait-frame {
-    max-width: 240px !important;
+    max-width: 260px !important;
+    margin: 0 auto;
+  }
+
+  .hero-portrait-surface {
+    min-height: 0 !important;
+    aspect-ratio: 4 / 5 !important;
+  }
+
+  .home .home-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .home .home-stat-card:nth-child(2n) {
+    border-right: none !important;
+  }
+
+  .home .home-stat-card:nth-child(1),
+  .home .home-stat-card:nth-child(2) {
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  .home .home-stat-card {
+    text-align: center !important;
   }
 
   .about-section,

@@ -131,7 +131,7 @@
 .pg-card:hover,
 .pg-list-item:hover,
 .pg-featured-card:hover {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: var(--border-hover);
 }
 
 .pg-card:hover {
@@ -287,13 +287,13 @@
 }
 
 .pg-btn-primary {
-  background: var(--cyan);
-  border-color: var(--cyan);
-  color: #06101f;
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 .pg-btn-primary:hover {
-  opacity: 0.9;
+  opacity: 0.88;
 }
 
 .pg-btn-secondary {
@@ -452,10 +452,10 @@
   display: inline-block;
   width: fit-content;
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: rgba(229, 193, 88, 0.1);
-  border: 1px solid rgba(229, 193, 88, 0.3);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   margin-bottom: 0.75rem;

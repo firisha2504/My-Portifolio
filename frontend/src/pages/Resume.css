@@ -420,8 +420,8 @@
 }
 
 .res-btn-primary {
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
-  color: #04101f;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   border: none;
   box-shadow: 0 8px 20px rgba(0, 229, 255, 0.22);
 }
@@ -606,7 +606,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.85rem 1.4rem;
-  background: #0b1120;
+  background: var(--bg-secondary);
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   color: #f8fafc;
   font-size: 0.9rem;

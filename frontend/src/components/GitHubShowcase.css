@@ -252,9 +252,9 @@
 }
 
 .gh-lang-chip.is-active {
-  color: #06101f;
-  background: var(--cyan);
-  border-color: var(--cyan);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
 }
 
 .gh-lang-chip.is-active .gh-lang-dot {
@@ -348,8 +348,8 @@
 }
 
 .gh-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
   box-shadow: none;
 }
 
@@ -359,7 +359,7 @@
 }
 
 .gh-card-featured {
-  border-color: rgba(229, 193, 88, 0.42);
+  border-color: var(--border-hover);
   box-shadow: none;
 }
 
@@ -579,9 +579,9 @@
 }
 
 .gh-btn-primary {
-  background: var(--cyan);
-  color: #06101f;
-  border-color: var(--cyan);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-bg);
 }
 
 .gh-btn-primary:hover {

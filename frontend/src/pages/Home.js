@@ -181,7 +181,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
               <p className="hero-bio">
                 {profile?.bio ||
-                  'I design and build modern web applications from front to back — combining clean architecture, thoughtful interfaces, and strong visual identity.'}
+                  'I build modern full-stack web applications from front to back — combining clean React interfaces, structured Node.js APIs, and reliable relational databases.'}
               </p>
 
               <div className="hero-tags" aria-label="Core technologies">

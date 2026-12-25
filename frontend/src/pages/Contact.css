@@ -382,8 +382,8 @@
   gap: 0.5rem;
   font-size: 0.95rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
-  color: #04101f;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(0, 229, 255, 0.22);
   transition: transform 0.2s ease, box-shadow 0.2s ease;

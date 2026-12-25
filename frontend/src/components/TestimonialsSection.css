@@ -64,11 +64,11 @@
 }
 
 .tm-card:hover {
-  border-color: rgba(56, 189, 248, 0.38);
+  border-color: var(--border-hover);
 }
 
 .tm-card.is-featured {
-  border-color: rgba(229, 193, 88, 0.42);
+  border-color: var(--border-hover);
 }
 
 .tm-card-top {
@@ -143,7 +143,7 @@
 }
 
 .tm-stars {
-  color: var(--accent);
+  color: var(--star, #eab308);
   font-size: 0.86rem;
   letter-spacing: 1px;
 }
@@ -233,15 +233,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  background: var(--cyan);
-  color: #06101f;
-  font-size: 0.88rem;
-  font-weight: 600;
-  border: 1px solid var(--cyan);
+  padding: 0.58rem 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 0.86rem;
+  font-weight: 500;
+  border: 1px solid var(--btn-bg);
   cursor: pointer;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.16s ease;
 }
 
 .tm-btn-primary:hover:not(:disabled) {

@@ -25,8 +25,8 @@
 .ghc-eyebrow {
   display: inline-block;
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 500;
+  color: var(--text-secondary);
   margin-bottom: 0.25rem;
 }
 
@@ -266,8 +266,8 @@
 .ghc-retry-btn {
   padding: 0.4rem 0.9rem;
   border-radius: 7px;
-  background: var(--cyan);
-  color: #06101f;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;

@@ -236,14 +236,15 @@
 }
 
 .modal-action-btn.primary {
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 100%);
-  color: #030712;
-  box-shadow: 0 10px 26px rgba(0, 229, 255, 0.28);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: none;
 }
 
 .modal-action-btn.primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 229, 255, 0.42);
+  opacity: 0.88;
+  transform: none;
+  box-shadow: none;
 }
 
 .modal-action-btn.secondary {
