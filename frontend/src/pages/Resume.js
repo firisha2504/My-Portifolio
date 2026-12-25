@@ -6,10 +6,7 @@ import { getProjectPath } from '../utils/slug';
 import { usePageMeta } from '../utils/seo';
 import './Resume.css';
 
-const CV_FILENAME = 'Firomsa_Abdi_Full_Stack_Developer_CV.pdf';
-const API_BASE = (API.defaults.baseURL || 'http://localhost:5000/api').replace(/\/+$/, '');
-const RESUME_DOWNLOAD_URL = `${API_BASE}/profile/resume-download`;
-const RESUME_INLINE_URL = `${API_BASE}/profile/resume-download?inline=1`;
+const CV_FILENAME = 'Firomsa_Abdi_CV.pdf';
 
 function formatBytes(bytes) {
   if (!bytes || Number.isNaN(Number(bytes))) return null;
@@ -114,9 +111,6 @@ const Resume = () => {
   const resumeUrl = resumeMeta.resume_link || profile?.resume_link || '';
   const hasPdf = Boolean(resumeUrl) && /\.pdf(\?|$)/i.test(resumeUrl);
   const hasDocument = Boolean(resumeUrl);
-  // Route /uploads/ or PDFs through backend proxy so legacy vercel.app/uploads links work seamlessly
-  const isLegacyUploadUrl = /\/uploads\/[^/?#]+$/i.test(resumeUrl);
-  const inlineResumeUrl = hasPdf && isLegacyUploadUrl ? RESUME_INLINE_URL : resumeUrl;
 
   const { techSkills } = useMemo(() => {
     const tech = [];
@@ -143,10 +137,9 @@ const Resume = () => {
 
   const pdfViewerSrc = useMemo(() => {
     if (!hasPdf) return '';
-    const base = inlineResumeUrl.split('#')[0];
     const hash = `#page=${page}&zoom=${zoom}&toolbar=0&navpanes=0&scrollbar=1`;
-    return `${base}${hash}`;
-  }, [hasPdf, inlineResumeUrl, page, zoom]);
+    return `${resumeUrl.split('#')[0]}${hash}`;
+  }, [hasPdf, resumeUrl, page, zoom]);
 
   const handleDownloadPdf = async () => {
     if (!hasDocument || downloading) return;
@@ -155,36 +148,26 @@ const Resume = () => {
     trackEvent('resume_download', null, CV_FILENAME);
 
     try {
-      // Download via our own CORS-enabled backend endpoint with Content-Disposition: attachment
-      // Works for both local /uploads/ PDFs (including legacy URLs) and cloud URLs (Cloudinary, etc.)
-      const response = await fetch(RESUME_DOWNLOAD_URL, { mode: 'cors' });
+      const response = await fetch(resumeUrl, { mode: 'cors' });
       if (!response.ok) {
-        let serverMsg = '';
-        try {
-          const errJson = await response.json();
-          serverMsg = errJson?.message || '';
-        } catch {}
-        throw new Error(serverMsg || `Download failed (HTTP ${response.status}).`);
+        throw new Error(`HTTP ${response.status}`);
       }
       const blob = await response.blob();
       if (!blob || blob.size === 0) {
         throw new Error('The resume file appears to be empty.');
       }
-
-      const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const objectUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = objectUrl;
       a.download = CV_FILENAME;
-      a.rel = 'noopener';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 2500);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
     } catch (err) {
-      console.error('[Resume] Direct download failed:', err.message);
+      // Honest fallback message if remote host blocks CORS blob download
       setDownloadError(
-        err.message ||
-          'Unable to download the resume PDF right now. Please try again or use "View Full Resume".'
+        'Direct download could not be completed automatically. Use "View Full Resume" to open the file and save it manually.'
       );
     } finally {
       setDownloading(false);
@@ -457,7 +440,7 @@ const Resume = () => {
 
                 {hasDocument ? (
                   <a
-                    href={inlineResumeUrl}
+                    href={resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="res-btn res-btn-secondary"
