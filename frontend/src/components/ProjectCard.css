@@ -145,11 +145,11 @@
   outline-offset: 2px;
 }
 
-/* Sleek 16:9 Image Preview */
+/* Sleek compact 16:8.5 Image Preview */
 .pg-card-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 8.5;
   overflow: hidden;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
@@ -191,15 +191,15 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 0.85rem 0.95rem 0.8rem;
+  padding: 0.72rem 0.84rem 0.68rem;
 }
 
 .pg-card-title {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 0.28rem;
-  line-height: 1.3;
+  margin: 0 0 0.22rem;
+  line-height: 1.28;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -207,23 +207,23 @@
 }
 
 .pg-card-desc {
-  font-size: 0.81rem;
-  line-height: 1.48;
+  font-size: 0.78rem;
+  line-height: 1.42;
   color: var(--text-secondary);
-  margin: 0 0 0.62rem;
+  margin: 0 0 0.52rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.38em;
+  min-height: 2.22em;
 }
 
 /* Compact Tech Badges (max 3 + "+N") */
 .pg-card-techs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.28rem;
-  margin: 0 0 0.68rem;
+  gap: 0.24rem;
+  margin: 0 0 0.55rem;
 }
 
 .pg-tech-badge {
@@ -321,7 +321,7 @@
 /* ==================== COMPACT VERTICAL LIST VIEW ITEM ==================== */
 .pg-list-item {
   display: grid;
-  grid-template-columns: 185px minmax(0, 1fr);
+  grid-template-columns: 165px minmax(0, 1fr);
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -433,9 +433,9 @@
 
 .pg-featured-media {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 8.5;
   height: 100%;
-  min-height: 210px;
+  min-height: 185px;
   overflow: hidden;
   background: var(--bg-secondary);
   border-right: 1px solid var(--border);
@@ -445,7 +445,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 1.25rem 1.4rem;
+  padding: 1rem 1.2rem;
 }
 
 .pg-featured-eyebrow {
@@ -509,151 +509,134 @@
   }
 }
 
-/* Mobile (<= 767px): compact, space-efficient single-column cards */
+/* Mobile (<= 767px): no grid layout toggle; compact horizontal mini-cards */
 @media (max-width: 767px) {
-  .pg-container {
-    padding: 0 16px;
-  }
-
-  .pg-grid,
-  .pg-featured-card,
-  .pg-list-item {
-    grid-template-columns: 1fr;
-  }
-
-  .pg-grid {
-    gap: 0.78rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .pg-list {
-    gap: 0.68rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .pg-card-media,
-  .pg-featured-media,
-  .pg-list-media {
-    aspect-ratio: 16 / 8.5;
-    max-height: 175px;
-    min-height: 0;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .pg-card-body {
-    padding: 0.72rem 0.85rem 0.68rem;
-  }
-
-  .pg-featured-body,
-  .pg-list-body {
-    padding: 0.78rem 0.88rem 0.72rem;
-    gap: 0.32rem;
-  }
-
-  .pg-card-title {
-    font-size: 0.92rem;
-    margin-bottom: 0.22rem;
-  }
-
-  .pg-featured-title {
-    font-size: 1.08rem;
-    margin-bottom: 0.32rem;
-  }
-
-  .pg-list-head .pg-card-title {
-    font-size: 0.96rem;
-  }
-
-  .pg-card-desc,
-  .pg-list-desc {
-    font-size: 0.79rem;
-    line-height: 1.42;
-    margin-bottom: 0.48rem;
-    min-height: 0;
-    -webkit-line-clamp: 2;
-  }
-
-  .pg-featured-desc {
-    font-size: 0.82rem;
-    line-height: 1.46;
-    margin-bottom: 0.55rem;
-    -webkit-line-clamp: 3;
-  }
-
-  .pg-card-techs,
-  .pg-featured-techs {
-    gap: 0.24rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .pg-tech-badge {
-    padding: 0.12rem 0.4rem;
-    font-size: 0.66rem;
-  }
-
-  .pg-list-footer {
-    gap: 0.5rem;
-    padding-top: 0.48rem;
-  }
-
-  .pg-list-actions {
-    margin-left: 0;
-    gap: 0.32rem;
-  }
-
-  .pg-card-actions {
-    flex-wrap: wrap;
-    padding-top: 0.46rem;
-    gap: 0.35rem;
-  }
-
-  .pg-featured-actions {
-    padding-top: 0.52rem;
-  }
-
-  .pg-btn {
-    height: 30px;
-    padding: 0 0.58rem;
-    font-size: 0.72rem;
-  }
-
-  .pg-featured-shell {
-    margin-bottom: 0.85rem;
-  }
-}
-
-/* Small Mobile (320px - 480px): ultra-compact, zero overflow */
-@media (max-width: 480px) {
   .pg-container {
     padding: 0 14px;
   }
 
+  .pg-view-toggle {
+    display: none;
+  }
+
+  .pg-view-bar {
+    margin-bottom: 0.75rem;
+  }
+
   .pg-grid {
-    gap: 0.68rem;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .pg-list {
+    gap: 0.65rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .pg-card,
+  .pg-featured-card,
+  .pg-list-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: stretch;
   }
 
   .pg-card-media,
   .pg-featured-media,
   .pg-list-media {
-    max-height: 155px;
+    width: 96px;
+    height: 100%;
+    min-height: 92px;
+    max-height: none;
+    aspect-ratio: auto;
+    border-right: 1px solid var(--border);
+    border-bottom: none;
   }
 
-  .pg-view-bar {
-    align-items: stretch;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
+  .pg-card-body,
+  .pg-featured-body,
+  .pg-list-body {
+    padding: 0.62rem 0.75rem;
+    gap: 0.22rem;
+    min-width: 0;
   }
 
-  .pg-view-toggle {
-    width: 100%;
+  .pg-featured-eyebrow {
+    font-size: 0.64rem;
+    padding: 0.14rem 0.48rem;
+    margin-bottom: 0.25rem;
   }
 
-  .pg-view-btn {
-    flex: 1;
-    justify-content: center;
-    min-height: 36px;
-    font-size: 0.76rem;
+  .pg-card-title,
+  .pg-featured-title,
+  .pg-list-head .pg-card-title {
+    font-size: 0.88rem;
+    margin-bottom: 0.16rem;
+  }
+
+  .pg-card-desc,
+  .pg-featured-desc,
+  .pg-list-desc {
+    font-size: 0.75rem;
+    line-height: 1.38;
+    margin-bottom: 0.36rem;
+    min-height: 0;
+    -webkit-line-clamp: 2;
+  }
+
+  .pg-card-techs,
+  .pg-featured-techs {
+    gap: 0.2rem;
+    margin-bottom: 0.38rem;
+  }
+
+  .pg-tech-badge {
+    padding: 0.1rem 0.36rem;
+    font-size: 0.63rem;
+  }
+
+  .pg-list-footer {
+    gap: 0.38rem;
+    padding-top: 0.38rem;
+  }
+
+  .pg-list-actions {
+    margin-left: 0;
+    gap: 0.28rem;
+  }
+
+  .pg-card-actions,
+  .pg-featured-actions {
+    flex-wrap: wrap;
+    padding-top: 0.38rem;
+    gap: 0.28rem;
+  }
+
+  .pg-btn {
+    height: 26px;
+    padding: 0 0.5rem;
+    font-size: 0.69rem;
+  }
+
+  .pg-featured-shell {
+    margin-bottom: 0.65rem;
+  }
+}
+
+/* Small Mobile (320px - 480px): tighter thumbnail for narrow phones */
+@media (max-width: 480px) {
+  .pg-card,
+  .pg-featured-card,
+  .pg-list-item {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .pg-card-media,
+  .pg-featured-media,
+  .pg-list-media {
+    width: 82px;
+    min-height: 84px;
   }
 }
 
