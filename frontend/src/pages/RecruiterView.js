@@ -44,7 +44,7 @@ const RecruiterView = () => {
     load();
   }, []);
 
-  const email = settings.contact_email || 'firoa977@gmail.com';
+  const email = settings.contact_email || 'naniabdi2504@gmail.com';
   const avail = availabilityMeta(settings.availability_status);
 
   const copyEmail = async () => {

@@ -6,7 +6,7 @@ import { availabilityMeta } from '../utils/slug';
 import { usePageMeta } from '../utils/seo';
 import './Contact.css';
 
-const FALLBACK_EMAIL = 'firoa977@gmail.com';
+const FALLBACK_EMAIL = 'naniabdi2504@gmail.com';
 const FALLBACK_PHONE = '+251925045213';
 const FALLBACK_LOCATION = 'Ethiopia, DD';
 

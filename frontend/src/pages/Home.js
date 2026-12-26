@@ -231,7 +231,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
     if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const email = siteSettings.contact_email || 'firoa977@gmail.com';
+  const email = siteSettings.contact_email || 'naniabdi2504@gmail.com';
   const phone = siteSettings.contact_phone || '+251925045213';
   const location = siteSettings.contact_location || 'Ethiopia, DD';
 

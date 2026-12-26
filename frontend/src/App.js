@@ -58,7 +58,7 @@ function AppContent({
           onClose={() => setPaletteOpen(false)}
           toggleTheme={toggleTheme}
           onReplayIntro={onReplayIntro}
-          email={siteSettings?.contact_email || 'firoa977@gmail.com'}
+          email={siteSettings?.contact_email || 'naniabdi2504@gmail.com'}
         />
       )}
       {!isDashboard && !isAuthPage && (

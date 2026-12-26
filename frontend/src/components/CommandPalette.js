@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './CommandPalette.css';
 
-const CommandPalette = ({ isOpen, onClose, toggleTheme, onReplayIntro, email = 'firoa977@gmail.com' }) => {
+const CommandPalette = ({ isOpen, onClose, toggleTheme, onReplayIntro, email = 'naniabdi2504@gmail.com' }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);

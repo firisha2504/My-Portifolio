@@ -6,7 +6,7 @@ import './Footer.css';
 
 const Footer = ({ siteSettings = {} }) => {
   const currentYear = new Date().getFullYear();
-  const email = siteSettings.contact_email || 'firoa977@gmail.com';
+  const email = siteSettings.contact_email || 'naniabdi2504@gmail.com';
   const avail = siteSettings.availability_status ? availabilityMeta(siteSettings.availability_status) : null;
   const hasSocials =
     Boolean(siteSettings.social_github) ||

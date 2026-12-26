@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 const axios = require('axios');
 const { Resend } = require('resend');
 
-const DEFAULT_NOTIFICATION_TO = 'firoa977@gmail.com';
+const DEFAULT_NOTIFICATION_TO = 'naniabdi2504@gmail.com';
 const DEFAULT_SITE_URL = 'https://firo.pro.et';
 
 function escapeHtml(value = '') {

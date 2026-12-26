@@ -398,7 +398,7 @@ exports.replyToContact = async (req, res, next) => {
         </div>
       `;
 
-      const replyToAddress = process.env.CONTACT_NOTIFICATION_EMAIL || 'firoa977@gmail.com';
+      const replyToAddress = process.env.CONTACT_NOTIFICATION_EMAIL || 'naniabdi2504@gmail.com';
       await sendEmail({
         to: contact.email,
         subject,

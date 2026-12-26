@@ -45,7 +45,7 @@ async function ensureUpgradeSchema() {
         stats_clients INT DEFAULT 15,
         stats_technologies INT DEFAULT 10,
         contact_location VARCHAR(255) DEFAULT 'Ethiopia, DD',
-        contact_email VARCHAR(255) DEFAULT 'firoa977@gmail.com',
+        contact_email VARCHAR(255) DEFAULT 'naniabdi2504@gmail.com',
         contact_phone VARCHAR(50) DEFAULT '+251925045213',
         social_github VARCHAR(255),
         social_linkedin VARCHAR(255),
