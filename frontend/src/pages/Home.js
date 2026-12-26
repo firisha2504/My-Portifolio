@@ -202,6 +202,15 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
     }
   };
 
+  const handleReactionUpdate = ({ project_id, reactions, viewer_reaction }) => {
+    setProjects((prev) =>
+      prev.map((p) => (p.id === project_id ? { ...p, reactions, viewer_reaction } : p))
+    );
+    setActiveProject((prev) =>
+      prev && prev.id === project_id ? { ...prev, reactions, viewer_reaction } : prev
+    );
+  };
+
   const handleRequestService = (serviceTitle) => {
     setContactForm((prev) => ({ ...prev, subject: serviceTitle }));
     const contactEl = document.getElementById('contact');
@@ -441,6 +450,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                   project={featuredProject}
                   isExplicit={isExplicitFeatured}
                   onSelect={setActiveProject}
+                  onReactionUpdate={handleReactionUpdate}
                   activeFilter={selectedTech}
                 />
               )}
@@ -454,6 +464,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                         project={project}
                         index={index}
                         onSelect={setActiveProject}
+                        onReactionUpdate={handleReactionUpdate}
                         activeFilter={selectedTech}
                       />
                     ))}
@@ -466,6 +477,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                       key={project.id}
                       project={project}
                       onSelect={setActiveProject}
+                      onReactionUpdate={handleReactionUpdate}
                       activeFilter={selectedTech}
                     />
                   ))}
@@ -628,6 +640,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
       <ProjectDetailModal
         project={activeProject}
         onClose={() => setActiveProject(null)}
+        onReactionUpdate={handleReactionUpdate}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import { TechIcon } from '../utils/techIcons';
 import { getProjectPath, parseListField } from '../utils/slug';
 import { trackEvent } from '../utils/analytics';
 import { usePageMeta } from '../utils/seo';
+import ProjectReactions from '../components/ProjectReactions';
 import './ProjectDetail.css';
 
 const ProjectDetail = () => {
@@ -263,6 +264,14 @@ const ProjectDetail = () => {
             </div>
           </section>
         )}
+
+        <ProjectReactions
+          projectId={project.id}
+          projectTitle={project.title}
+          initialReactions={project.reactions}
+          initialViewerReaction={project.viewer_reaction}
+          variant="full"
+        />
 
         <footer className="pd-footer">
           <p>Interested in building something similar?</p>

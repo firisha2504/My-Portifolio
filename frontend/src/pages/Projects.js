@@ -91,6 +91,15 @@ const Projects = () => {
     return filteredProjects.filter((p) => p.id !== featuredProject.id);
   }, [filteredProjects, featuredProject]);
 
+  const handleReactionUpdate = ({ project_id, reactions, viewer_reaction }) => {
+    setProjects((prev) =>
+      prev.map((p) => (p.id === project_id ? { ...p, reactions, viewer_reaction } : p))
+    );
+    setActiveProject((prev) =>
+      prev && prev.id === project_id ? { ...prev, reactions, viewer_reaction } : prev
+    );
+  };
+
   if (loading) return <div className="loading">Loading...</div>;
 
   return (
@@ -172,6 +181,7 @@ const Projects = () => {
                 project={featuredProject}
                 isExplicit={isExplicitFeatured}
                 onSelect={setActiveProject}
+                onReactionUpdate={handleReactionUpdate}
                 activeFilter={selectedTech}
               />
             )}
@@ -185,6 +195,7 @@ const Projects = () => {
                       project={project}
                       index={index}
                       onSelect={setActiveProject}
+                      onReactionUpdate={handleReactionUpdate}
                       activeFilter={selectedTech}
                     />
                   ))}
@@ -197,6 +208,7 @@ const Projects = () => {
                     key={project.id}
                     project={project}
                     onSelect={setActiveProject}
+                    onReactionUpdate={handleReactionUpdate}
                     activeFilter={selectedTech}
                   />
                 ))}
@@ -232,6 +244,7 @@ const Projects = () => {
       <ProjectDetailModal
         project={activeProject}
         onClose={() => setActiveProject(null)}
+        onReactionUpdate={handleReactionUpdate}
       />
     </div>
   );

@@ -1,5 +1,99 @@
+const crypto = require('crypto');
 const db = require('../config/db');
 const cloudinary = require('../config/cloudinary');
+const ensureUpgradeSchema = require('../config/ensureSchema');
+
+const VALID_REACTIONS = ['love', 'like', 'applause', 'awesome', 'amazing'];
+
+function emptyReactionCounts() {
+  return { love: 0, like: 0, applause: 0, awesome: 0, amazing: 0, total: 0 };
+}
+
+function getVisitorHash(req) {
+  const secret = process.env.JWT_SECRET || 'fs-portfolio-reaction-salt';
+  const rawVisitorId = String(req.headers['x-visitor-id'] || '').trim().slice(0, 100);
+  const ip = String(req.ip || req.socket?.remoteAddress || 'unknown').trim();
+  const ua = String(req.headers['user-agent'] || '').trim().slice(0, 120);
+  const fingerprint = rawVisitorId ? `vid:${rawVisitorId}` : `ip:${ip}|ua:${ua}`;
+  return crypto.createHmac('sha256', secret).update(fingerprint).digest('hex');
+}
+
+function isMissingSchemaError(err) {
+  return err && (err.code === 'ER_NO_SUCH_TABLE' || err.code === 'ER_BAD_FIELD_ERROR');
+}
+
+async function withSchemaRetry(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (isMissingSchemaError(err)) {
+      await ensureUpgradeSchema();
+      return fn();
+    }
+    throw err;
+  }
+}
+
+/**
+ * Fetches aggregated reaction counts and current visitor's active reaction sequentially
+ * (respecting connectionLimit: 1 on free-tier MySQL).
+ */
+async function fetchProjectReactionAggregates(projectIds, visitorHash) {
+  const reactionMap = new Map();
+  const viewerReactionMap = new Map();
+
+  if (!projectIds || projectIds.length === 0) {
+    return { reactionMap, viewerReactionMap };
+  }
+
+  try {
+    const [countRows] = await db.query(
+      `SELECT project_id, reaction_type, COUNT(*) AS cnt
+       FROM project_reactions
+       WHERE project_id IN (?)
+       GROUP BY project_id, reaction_type`,
+      [projectIds]
+    );
+
+    countRows.forEach((row) => {
+      if (!reactionMap.has(row.project_id)) {
+        reactionMap.set(row.project_id, emptyReactionCounts());
+      }
+      const bucket = reactionMap.get(row.project_id);
+      if (Object.prototype.hasOwnProperty.call(bucket, row.reaction_type)) {
+        const c = Number(row.cnt) || 0;
+        bucket[row.reaction_type] = c;
+        bucket.total += c;
+      }
+    });
+
+    if (visitorHash) {
+      const [viewerRows] = await db.query(
+        `SELECT project_id, reaction_type
+         FROM project_reactions
+         WHERE project_id IN (?) AND visitor_identifier_hash = ?`,
+        [projectIds, visitorHash]
+      );
+      viewerRows.forEach((row) => {
+        viewerReactionMap.set(row.project_id, row.reaction_type);
+      });
+    }
+  } catch (err) {
+    if (!isMissingSchemaError(err)) {
+      throw err;
+    }
+  }
+
+  return { reactionMap, viewerReactionMap };
+}
+
+function attachReactions(rows, reactionMap, viewerReactionMap) {
+  return rows.map((row) => ({
+    ...row,
+    reactions: reactionMap.get(row.id) || emptyReactionCounts(),
+    viewer_reaction: viewerReactionMap.get(row.id) || null,
+  }));
+}
 
 function toSlug(input = '') {
   return String(input)
@@ -48,9 +142,13 @@ exports.getProjects = async (req, res, next) => {
     );
     const [countResult] = await db.query(`SELECT COUNT(*) as total FROM projects ${where}`);
 
+    const visitorHash = getVisitorHash(req);
+    const ids = rows.map((r) => r.id);
+    const { reactionMap, viewerReactionMap } = await fetchProjectReactionAggregates(ids, visitorHash);
+
     res.json({
       success: true,
-      data: rows,
+      data: attachReactions(rows, reactionMap, viewerReactionMap),
       pagination: {
         page,
         limit,
@@ -78,7 +176,9 @@ exports.getProject = async (req, res, next) => {
     if (!rows || rows.length === 0) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
-    res.json({ success: true, data: rows[0] });
+    const visitorHash = getVisitorHash(req);
+    const { reactionMap, viewerReactionMap } = await fetchProjectReactionAggregates([rows[0].id], visitorHash);
+    res.json({ success: true, data: attachReactions(rows, reactionMap, viewerReactionMap)[0] });
   } catch (error) {
     next(error);
   }
@@ -229,6 +329,141 @@ exports.deleteProject = async (req, res, next) => {
     await db.query('DELETE FROM projects WHERE id = ?', [req.params.id]);
     res.json({ success: true, message: 'Project deleted' });
   } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/projects/:id/reactions
+ * Returns server-authoritative reaction counts and current visitor's active reaction.
+ */
+exports.getProjectReactions = async (req, res, next) => {
+  try {
+    const projectId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID.' });
+    }
+
+    const visitorHash = getVisitorHash(req);
+    const payload = await withSchemaRetry(async () => {
+      const [existsRows] = await db.query(
+        'SELECT id FROM projects WHERE id = ? AND COALESCE(published, TRUE) = TRUE LIMIT 1',
+        [projectId]
+      );
+      if (existsRows.length === 0) return null;
+
+      const { reactionMap, viewerReactionMap } = await fetchProjectReactionAggregates([projectId], visitorHash);
+      return {
+        project_id: projectId,
+        reactions: reactionMap.get(projectId) || emptyReactionCounts(),
+        viewer_reaction: viewerReactionMap.get(projectId) || null,
+      };
+    });
+
+    if (!payload) {
+      return res.status(404).json({ success: false, message: 'Project not found.' });
+    }
+    res.json({ success: true, data: payload });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/projects/:id/reactions
+ * Adds, switches, or toggles off (clicking same reaction again) a visitor's reaction on a project.
+ */
+exports.toggleProjectReaction = async (req, res, next) => {
+  try {
+    const projectId = parseInt(req.params.id, 10);
+    const reactionType = String(req.body?.reaction_type || '').trim().toLowerCase();
+
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID.' });
+    }
+    if (!VALID_REACTIONS.includes(reactionType)) {
+      return res.status(400).json({ success: false, message: 'Invalid reaction type.' });
+    }
+
+    const visitorHash = getVisitorHash(req);
+
+    const payload = await withSchemaRetry(async () => {
+      const [existsRows] = await db.query(
+        'SELECT id FROM projects WHERE id = ? AND COALESCE(published, TRUE) = TRUE LIMIT 1',
+        [projectId]
+      );
+      if (existsRows.length === 0) return null;
+
+      const [existing] = await db.query(
+        `SELECT id, reaction_type FROM project_reactions
+         WHERE project_id = ? AND visitor_identifier_hash = ? LIMIT 1`,
+        [projectId, visitorHash]
+      );
+
+      let nextViewerReaction = reactionType;
+      if (existing.length > 0 && existing[0].reaction_type === reactionType) {
+        await db.query('DELETE FROM project_reactions WHERE id = ?', [existing[0].id]);
+        nextViewerReaction = null;
+      } else if (existing.length > 0) {
+        await db.query(
+          'UPDATE project_reactions SET reaction_type = ? WHERE id = ?',
+          [reactionType, existing[0].id]
+        );
+      } else {
+        await db.query(
+          `INSERT INTO project_reactions (project_id, visitor_identifier_hash, reaction_type)
+           VALUES (?, ?, ?)`,
+          [projectId, visitorHash, reactionType]
+        );
+      }
+
+      const { reactionMap } = await fetchProjectReactionAggregates([projectId], null);
+      return {
+        project_id: projectId,
+        reactions: reactionMap.get(projectId) || emptyReactionCounts(),
+        viewer_reaction: nextViewerReaction,
+      };
+    });
+
+    if (!payload) {
+      return res.status(404).json({ success: false, message: 'Published project not found.' });
+    }
+
+    res.json({ success: true, data: payload });
+  } catch (error) {
+    console.error('[projects] toggleProjectReaction failed:', error.code || error.message);
+    next(error);
+  }
+};
+
+/**
+ * DELETE /api/projects/:id/reactions
+ * Removes the current visitor's reaction on a project.
+ */
+exports.removeProjectReaction = async (req, res, next) => {
+  try {
+    const projectId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID.' });
+    }
+
+    const visitorHash = getVisitorHash(req);
+    const payload = await withSchemaRetry(async () => {
+      await db.query(
+        'DELETE FROM project_reactions WHERE project_id = ? AND visitor_identifier_hash = ?',
+        [projectId, visitorHash]
+      );
+      const { reactionMap } = await fetchProjectReactionAggregates([projectId], null);
+      return {
+        project_id: projectId,
+        reactions: reactionMap.get(projectId) || emptyReactionCounts(),
+        viewer_reaction: null,
+      };
+    });
+
+    res.json({ success: true, data: payload });
+  } catch (error) {
+    console.error('[projects] removeProjectReaction failed:', error.code || error.message);
     next(error);
   }
 };

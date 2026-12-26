@@ -5,6 +5,7 @@ import { getProjectPath } from '../utils/slug';
 import { trackEvent } from '../utils/analytics';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { useInView } from '../utils/useInView';
+import ProjectReactions from './ProjectReactions';
 import './ProjectCard.css';
 
 const MAX_CARD_TECHS = 3;
@@ -136,7 +137,7 @@ const ArrowRightIcon = () => (
 );
 
 /* ==================== GRID VIEW CARD ==================== */
-const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
+const ProjectCard = ({ project, index = 0, onSelect, onReactionUpdate, activeFilter = '' }) => {
   const prefersReduced = useReducedMotion();
   const [viewRef, inView] = useInView({ threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
@@ -203,6 +204,15 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
             </div>
           )}
 
+          <ProjectReactions
+            projectId={project.id}
+            projectTitle={project.title}
+            initialReactions={project.reactions}
+            initialViewerReaction={project.viewer_reaction}
+            variant="compact"
+            onUpdate={onReactionUpdate}
+          />
+
           <div className="pg-card-actions" onClick={(e) => e.stopPropagation()}>
             <div className="pg-card-links-left">
               {project.live_link && (
@@ -247,7 +257,7 @@ const ProjectCard = ({ project, index = 0, onSelect, activeFilter = '' }) => {
 };
 
 /* ==================== VERTICAL LIST VIEW ROW ==================== */
-export const ProjectListItem = ({ project, onSelect, activeFilter = '' }) => {
+export const ProjectListItem = ({ project, onSelect, onReactionUpdate, activeFilter = '' }) => {
   const techList = parseTechStack(project.tech_stack);
   const visibleTechs = techList.slice(0, 5);
   const extraCount = Math.max(0, techList.length - 5);
@@ -292,6 +302,15 @@ export const ProjectListItem = ({ project, onSelect, activeFilter = '' }) => {
         </div>
 
         <p className="pg-list-desc">{project.description}</p>
+
+        <ProjectReactions
+          projectId={project.id}
+          projectTitle={project.title}
+          initialReactions={project.reactions}
+          initialViewerReaction={project.viewer_reaction}
+          variant="compact"
+          onUpdate={onReactionUpdate}
+        />
 
         <div className="pg-list-footer">
           {techList.length > 0 && (
@@ -354,7 +373,7 @@ export const ProjectListItem = ({ project, onSelect, activeFilter = '' }) => {
 };
 
 /* ==================== FEATURED PROJECT CARD ==================== */
-export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, activeFilter = '' }) => {
+export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, onReactionUpdate, activeFilter = '' }) => {
   const prefersReduced = useReducedMotion();
   const [viewRef, inView] = useInView({ threshold: 0.08 });
 
@@ -422,6 +441,15 @@ export const FeaturedProjectCard = ({ project, isExplicit = false, onSelect, act
               )}
             </div>
           )}
+
+          <ProjectReactions
+            projectId={project.id}
+            projectTitle={project.title}
+            initialReactions={project.reactions}
+            initialViewerReaction={project.viewer_reaction}
+            variant="compact"
+            onUpdate={onReactionUpdate}
+          />
 
           <div className="pg-card-actions pg-featured-actions" onClick={(e) => e.stopPropagation()}>
             <div className="pg-card-links-left">

@@ -53,3 +53,12 @@ exports.testimonialReactionLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+// Rate limiting for public project reactions
+exports.projectReactionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 80,
+  message: { success: false, message: 'Too many reaction requests. Please slow down and try again.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { TechIcon } from '../utils/techIcons';
 import { getProjectPath } from '../utils/slug';
 import { trackEvent } from '../utils/analytics';
+import ProjectReactions from './ProjectReactions';
 import './ProjectDetailModal.css';
 
-const ProjectDetailModal = ({ project, onClose }) => {
+const ProjectDetailModal = ({ project, onClose, onReactionUpdate }) => {
   useEffect(() => {
     if (!project) return;
     const prevOverflow = document.body.style.overflow;
@@ -162,6 +163,18 @@ const ProjectDetailModal = ({ project, onClose }) => {
               </div>
             </section>
           )}
+
+          {/* Project Reactions */}
+          <section className="project-modal-section">
+            <ProjectReactions
+              projectId={project.id}
+              projectTitle={project.title}
+              initialReactions={project.reactions}
+              initialViewerReaction={project.viewer_reaction}
+              variant="full"
+              onUpdate={onReactionUpdate}
+            />
+          </section>
 
           {/* Repository, Live Demo & Shareable Case Study Links */}
           <div className="project-modal-actions">

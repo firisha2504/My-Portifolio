@@ -118,3 +118,16 @@ CREATE TABLE IF NOT EXISTS github_repo_overrides (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+-- 8. Project Reactions (one reaction per visitor hash per project)
+CREATE TABLE IF NOT EXISTS project_reactions (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  project_id INT NOT NULL,
+  visitor_identifier_hash CHAR(64) NOT NULL,
+  reaction_type ENUM('love', 'like', 'applause', 'awesome', 'amazing') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_project_visitor (project_id, visitor_identifier_hash),
+  INDEX idx_project_reaction (project_id, reaction_type),
+  CONSTRAINT fk_pr_project FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
