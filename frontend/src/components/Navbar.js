@@ -11,6 +11,26 @@ const Navbar = ({ theme, toggleTheme, cursorEnabled, toggleCursor, onReplayIntro
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
 
+  // Lock body scroll and support Escape key while mobile drawer is open
+  useEffect(() => {
+    document.body.classList.toggle('mobile-menu-open', isMobileMenuOpen);
+    if (!isMobileMenuOpen) return undefined;
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.classList.remove('mobile-menu-open');
+    };
+  }, [isMobileMenuOpen]);
+
+  // Close drawer automatically on route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   // Scroll-spy for Home sections
   useEffect(() => {
     if (!isHomePage) return;
@@ -53,22 +73,38 @@ const Navbar = ({ theme, toggleTheme, cursorEnabled, toggleCursor, onReplayIntro
           </span>
         </Link>
 
-        <button
-          className={`mobile-menu-toggle ${isMobileMenuOpen ? 'active' : ''}`}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <div className="nav-mobile-actions">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="theme-toggle nav-mobile-theme"
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-menu-toggle ${isMobileMenuOpen ? 'active' : ''}`}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="main-nav-drawer"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
 
         <div
           className={`mobile-menu-overlay ${isMobileMenuOpen ? 'active' : ''}`}
           onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
         ></div>
 
-        <ul className={`nav-links ${isMobileMenuOpen ? 'mobile-active' : ''}`}>
+        <ul id="main-nav-drawer" className={`nav-links ${isMobileMenuOpen ? 'mobile-active' : ''}`}>
           <button
             className="mobile-menu-close"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -150,7 +186,7 @@ const Navbar = ({ theme, toggleTheme, cursorEnabled, toggleCursor, onReplayIntro
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="theme-toggle"
+                className="theme-toggle nav-desktop-theme"
                 aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
                 title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
               >

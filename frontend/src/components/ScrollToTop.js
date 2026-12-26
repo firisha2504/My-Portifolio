@@ -27,9 +27,15 @@ const ScrollToTop = () => {
   return (
     <>
       {isVisible && (
-        <button onClick={scrollToTop} className="scroll-to-top" aria-label="Scroll to top">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M18 15l-6-6-6 6"/>
+        <button
+          type="button"
+          onClick={scrollToTop}
+          className="scroll-to-top"
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M18 15l-6-6-6 6" />
           </svg>
         </button>
       )}

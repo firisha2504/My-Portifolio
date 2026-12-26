@@ -430,28 +430,47 @@
 }
 
 /* Responsive */
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .ct-grid {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 2rem;
   }
 
   .ct-page {
-    padding: 4.5rem 0;
+    padding: 3.5rem 0 4rem;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .ct-container {
     padding: 0 16px;
   }
 
+  .ct-page {
+    padding: 2.5rem 0 3.5rem;
+  }
+
   .ct-form-card {
-    padding: 1.5rem 1.3rem;
+    padding: 1.4rem 1.2rem;
   }
 
   .ct-form-row {
     grid-template-columns: 1fr;
+  }
+
+  .ct-field input,
+  .ct-submit-btn {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ct-container {
+    padding: 0 14px;
+  }
+
+  .ct-form-card {
+    padding: 1.2rem 1rem;
   }
 }
 

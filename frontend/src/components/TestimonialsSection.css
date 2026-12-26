@@ -511,20 +511,36 @@
   margin-top: 0.5rem;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .tm-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 767px) {
   .tm-section {
-    padding: 3.5rem 0;
+    padding: 3rem 0;
   }
+
+  .tm-container {
+    padding: 0 16px;
+  }
+
   .tm-grid,
   .tm-row {
     grid-template-columns: 1fr;
   }
+
+  .tm-write-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .tm-rx-btn {
+    min-height: 34px;
+    padding: 0.28rem 0.56rem;
+  }
+
   .tm-modal {
     padding: 1.25rem;
   }

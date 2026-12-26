@@ -13,10 +13,6 @@ const Footer = ({ siteSettings = {} }) => {
     Boolean(siteSettings.social_linkedin) ||
     Boolean(siteSettings.social_twitter);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <footer className="ft-root">
       <div className="ft-container">
@@ -97,9 +93,6 @@ const Footer = ({ siteSettings = {} }) => {
         <div className="ft-bottom">
           <p className="ft-copy">&copy; {currentYear} Firomsa Abdi. All rights reserved.</p>
           <p className="ft-built">Built with React &amp; Node.js</p>
-          <button type="button" className="ft-top-btn" onClick={scrollToTop} aria-label="Back to top">
-            ↑ Top
-          </button>
         </div>
       </div>
     </footer>

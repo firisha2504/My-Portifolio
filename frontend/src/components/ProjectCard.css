@@ -498,7 +498,8 @@
 }
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
-@media (max-width: 1024px) {
+/* Tablet (768px - 1023px) */
+@media (max-width: 1023px) {
   .pg-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -508,7 +509,13 @@
   }
 }
 
-@media (max-width: 768px) {
+/* Mobile (<= 767px) */
+@media (max-width: 767px) {
+  .pg-container {
+    padding: 0 16px;
+  }
+
+  .pg-grid,
   .pg-featured-card,
   .pg-list-item {
     grid-template-columns: 1fr;
@@ -523,25 +530,41 @@
 
   .pg-featured-body,
   .pg-list-body {
-    padding: 1.15rem;
+    padding: 1.05rem;
   }
 
   .pg-list-actions {
     margin-left: 0;
   }
-}
-
-@media (max-width: 640px) {
-  .pg-container {
-    padding: 0 16px;
-  }
-
-  .pg-grid {
-    grid-template-columns: 1fr;
-  }
 
   .pg-card-actions {
     flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pg-btn {
+    min-height: 36px;
+  }
+}
+
+/* Small Mobile (320px - 480px) */
+@media (max-width: 480px) {
+  .pg-container {
+    padding: 0 14px;
+  }
+
+  .pg-view-bar {
+    align-items: stretch;
+  }
+
+  .pg-view-toggle {
+    width: 100%;
+  }
+
+  .pg-view-btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
   }
 }
 

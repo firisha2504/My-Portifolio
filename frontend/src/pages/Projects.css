@@ -116,3 +116,43 @@
   color: var(--text-secondary);
   font-size: 0.88rem;
 }
+
+@media (max-width: 1023px) {
+  .projects-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .projects-search {
+    max-width: none;
+  }
+
+  .projects-tech-filters {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .projects {
+    padding: 2.75rem 0 3.75rem;
+  }
+
+  .search-input {
+    height: 44px;
+    font-size: 0.9rem;
+  }
+
+  .tech-filter-chip {
+    padding: 0.38rem 0.7rem;
+    min-height: 36px;
+  }
+
+  .pagination {
+    gap: 0.75rem;
+  }
+
+  .pagination button {
+    min-height: 42px;
+    padding: 0.5rem 1.05rem;
+  }
+}
