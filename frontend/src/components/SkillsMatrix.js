@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { TechIcon, getTechMeta } from '../utils/techIcons';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import './SkillsMatrix.css';
@@ -46,9 +46,48 @@ function classifySkill(rawCategory = '', name = '') {
   return 'Tools & DevOps';
 }
 
+/**
+ * Evenly distributes items on a 3D unit sphere using the Fibonacci sphere algorithm.
+ * For small filtered sets (<= 5), spreads items smoothly along a tilted equatorial ring.
+ */
+function buildSpherePoints(count) {
+  if (count <= 0) return [];
+  if (count === 1) return [{ x: 0, y: 0, z: 1 }];
+
+  if (count <= 5) {
+    return Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      return {
+        x: Math.cos(angle) * 0.96,
+        y: Math.sin(angle * 2) * 0.16,
+        z: Math.sin(angle) * 0.96,
+      };
+    });
+  }
+
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  return Array.from({ length: count }, (_, i) => {
+    const y = 1 - ((i + 0.5) / count) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i;
+    return {
+      x: Math.cos(theta) * r,
+      y: y * 0.88,
+      z: Math.sin(theta) * r,
+    };
+  });
+}
+
 const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   const [selectedCat, setSelectedCat] = useState('All');
   const prefersReduced = useReducedMotion();
+
+  const stageRef = useRef(null);
+  const itemRefs = useRef([]);
+  const pausedRef = useRef(false);
+  const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
+  const angleRef = useRef({ yaw: 0, pitch: 0.24 }); // ~14° Earth axial tilt
+  const radiusRef = useRef(155);
 
   // Strictly populated from real /api/skills + parsed /api/projects tech stacks
   const buckets = useMemo(() => {
@@ -107,36 +146,107 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
     return buckets.find((b) => b.id === selectedCat)?.items || [];
   }, [buckets, selectedCat]);
 
+  const basePoints = useMemo(() => buildSpherePoints(activeItems.length), [activeItems.length]);
+
+  // Adapt globe radius smoothly to screen/container width
+  useEffect(() => {
+    if (prefersReduced) return undefined;
+    const el = stageRef.current;
+    if (!el) return undefined;
+
+    const updateRadius = () => {
+      const w = el.clientWidth || 360;
+      radiusRef.current = Math.max(100, Math.min(162, Math.round(w * 0.36)));
+    };
+    updateRadius();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateRadius);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateRadius);
+    return () => window.removeEventListener('resize', updateRadius);
+  }, [prefersReduced]);
+
+  // Smooth 60fps 3D globe rotation using direct DOM transforms (zero React re-renders per frame)
+  useEffect(() => {
+    if (prefersReduced || activeItems.length === 0) return undefined;
+
+    itemRefs.current = itemRefs.current.slice(0, activeItems.length);
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const applyPositions = () => {
+      const { yaw, pitch } = angleRef.current;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const cosX = Math.cos(pitch);
+      const sinX = Math.sin(pitch);
+      const radius = radiusRef.current;
+
+      for (let i = 0; i < basePoints.length; i++) {
+        const node = itemRefs.current[i];
+        if (!node) continue;
+
+        const p = basePoints[i];
+        // Rotate around Y axis (world spin)
+        const x1 = p.x * cosY + p.z * sinY;
+        const z1 = -p.x * sinY + p.z * cosY;
+        // Tilt around X axis (Earth axial tilt)
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        // Perspective depth mapping
+        const depth = (z2 + 1) / 2; // 0 = back, 1 = front
+        const scale = 0.62 + depth * 0.52;
+        const opacity = 0.28 + depth * 0.72;
+        const tx = x1 * radius;
+        const ty = y2 * radius * 0.84;
+
+        node.style.transform = `translate3d(-50%, -50%, 0) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        node.style.opacity = opacity.toFixed(3);
+        node.style.zIndex = String(Math.round(depth * 100));
+      }
+    };
+
+    applyPositions();
+
+    const tick = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!pausedRef.current && !dragRef.current.active) {
+        angleRef.current.yaw += dt * 0.42;
+      }
+
+      applyPositions();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [prefersReduced, activeItems.length, basePoints]);
+
   if (buckets.length === 0 || activeItems.length === 0) return null;
 
-  // Repeat short lists enough times so the full-width strip never shows an empty gap
-  const repeats = Math.max(1, Math.ceil(10 / activeItems.length));
-  const primaryTrack = [];
-  for (let r = 0; r < repeats; r++) {
-    activeItems.forEach((item) =>
-      primaryTrack.push({ item, key: `${selectedCat}-${r}-${item.id}`, isClone: r > 0 })
-    );
-  }
+  const handlePointerDown = (e) => {
+    dragRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+  };
 
-  // Keep linear speed calm and consistent regardless of how many items are active
-  const durationSec = Math.max(22, Math.round(primaryTrack.length * 2.4));
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.lastX;
+    const dy = e.clientY - dragRef.current.lastY;
+    dragRef.current.lastX = e.clientX;
+    dragRef.current.lastY = e.clientY;
+    angleRef.current.yaw += dx * 0.008;
+    angleRef.current.pitch = Math.max(-0.65, Math.min(0.65, angleRef.current.pitch + dy * 0.006));
+  };
 
-  const renderItem = (item, key, isClone = false) => (
-    <button
-      key={key}
-      type="button"
-      className={`ts-logo-item ${isClone ? 'ts-badge-clone' : ''}`}
-      title={item.tip}
-      tabIndex={isClone ? -1 : 0}
-      aria-hidden={isClone || undefined}
-      onClick={() => onSelectTech && onSelectTech(item.name)}
-    >
-      <span className="ts-logo-icon" aria-hidden="true">
-        <TechIcon name={item.name} size={22} />
-      </span>
-      <span className="ts-logo-label">{item.name}</span>
-    </button>
-  );
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+  };
 
   return (
     <section
@@ -177,23 +287,62 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
 
       {prefersReduced ? (
         <div className="ts-static-row">
-          {activeItems.map((item) => renderItem(item, `${selectedCat}-static-${item.id}`, false))}
+          {activeItems.map((item) => (
+            <button
+              key={`${selectedCat}-static-${item.id}`}
+              type="button"
+              className="ts-globe-item is-static"
+              title={item.tip}
+              onClick={() => onSelectTech && onSelectTech(item.name)}
+            >
+              <span className="ts-globe-icon" aria-hidden="true">
+                <TechIcon name={item.name} size={24} />
+              </span>
+              <span className="ts-globe-label">{item.name}</span>
+            </button>
+          ))}
         </div>
       ) : (
         <div
-          key={selectedCat}
-          className="ts-marquee"
-          style={{ '--ts-duration': `${durationSec}s` }}
-          aria-label={`${selectedCat} technologies`}
+          ref={stageRef}
+          className="ts-globe-stage"
+          onMouseEnter={() => { pausedRef.current = true; }}
+          onMouseLeave={() => { pausedRef.current = false; handlePointerUp(); }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          aria-label={`Interactive rotating globe of ${selectedCat} technologies`}
         >
-          <div className="ts-marquee-inner">
-            <div className="ts-marquee-track">
-              {primaryTrack.map(({ item, key, isClone }) => renderItem(item, key, isClone))}
-            </div>
-            <div className="ts-marquee-track ts-marquee-clone" aria-hidden="true">
-              {primaryTrack.map(({ item, key }) => renderItem(item, `dup-${key}`, true))}
-            </div>
+          {/* Subtle world meridian & equator rings */}
+          <div className="ts-globe-rings" aria-hidden="true">
+            <span className="ts-ring ts-ring-outer" />
+            <span className="ts-ring ts-ring-equator" />
+            <span className="ts-ring ts-ring-meridian" />
+            <span className="ts-globe-glow" />
           </div>
+
+          {activeItems.map((item, idx) => (
+            <button
+              key={`${selectedCat}-${item.id}`}
+              ref={(el) => { itemRefs.current[idx] = el; }}
+              type="button"
+              className="ts-globe-item"
+              title={item.tip}
+              onFocus={() => { pausedRef.current = true; }}
+              onBlur={() => { pausedRef.current = false; }}
+              onClick={() => onSelectTech && onSelectTech(item.name)}
+            >
+              <span className="ts-globe-icon" aria-hidden="true">
+                <TechIcon name={item.name} size={24} />
+              </span>
+              <span className="ts-globe-label">{item.name}</span>
+            </button>
+          ))}
+
+          <span className="ts-globe-hint" aria-hidden="true">
+            Drag to rotate · Click any logo to filter projects
+          </span>
         </div>
       )}
     </section>
