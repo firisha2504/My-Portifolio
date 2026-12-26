@@ -128,7 +128,7 @@ const Resume = () => {
     [timeline]
   );
 
-  const email = settings.contact_email || 'naniabdi2504@gmail.com';
+  const email = settings.contact_email || 'firoa977@gmail.com';
   const phone = settings.contact_phone || '+251925045213';
   const location = settings.contact_location || 'Ethiopia, DD';
 

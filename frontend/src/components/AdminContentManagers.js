@@ -408,7 +408,7 @@ export const SiteSeoManager = () => {
   const [form, setForm] = useState({
     availability_status: 'open_opportunities',
     availability_note: '',
-    contact_email: 'naniabdi2504@gmail.com',
+    contact_email: 'firoa977@gmail.com',
     contact_phone: '+251925045213',
     contact_location: 'Ethiopia, DD',
     social_github: '',
