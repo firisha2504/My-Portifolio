@@ -185,8 +185,8 @@ const sendEmail = async (toOrOptions, subject, text, html, replyTo) => {
  */
 const sendContactNotificationEmail = async (contact) => {
   const notificationTo = String(process.env.CONTACT_NOTIFICATION_EMAIL || DEFAULT_NOTIFICATION_TO).trim();
-  const siteBase = String(process.env.PORTFOLIO_URL || process.env.CLIENT_URL || DEFAULT_SITE_URL)
-    .replace(/\/+$/, '');
+  const configuredSiteUrl = String(process.env.PORTFOLIO_URL || '').trim();
+  const siteBase = (configuredSiteUrl || DEFAULT_SITE_URL).replace(/\/+$/, '');
   const adminUrl = `${siteBase}/dashboard/contacts`;
 
   const senderName = String(contact.name || contact.sender_name || 'Visitor').trim();
