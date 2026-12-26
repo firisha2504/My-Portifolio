@@ -225,7 +225,17 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const onWindowPointerUp = () => {
+      dragRef.current.active = false;
+      pausedRef.current = false;
+    };
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerUp);
+    };
   }, [prefersReduced, activeItems.length, basePoints]);
 
   if (buckets.length === 0 || activeItems.length === 0) return null;
@@ -245,6 +255,21 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   };
 
   const handlePointerUp = () => {
+    dragRef.current.active = false;
+    pausedRef.current = false;
+  };
+
+  const handlePointerEnter = (e) => {
+    // Only pause on real mouse hover—touch taps do not fire mouseleave cleanly
+    if (e.pointerType === 'mouse') {
+      pausedRef.current = true;
+    }
+  };
+
+  const handlePointerLeave = (e) => {
+    if (e.pointerType === 'mouse') {
+      pausedRef.current = false;
+    }
     dragRef.current.active = false;
   };
 
@@ -306,8 +331,8 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         <div
           ref={stageRef}
           className="ts-globe-stage"
-          onMouseEnter={() => { pausedRef.current = true; }}
-          onMouseLeave={() => { pausedRef.current = false; handlePointerUp(); }}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -329,7 +354,12 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
               type="button"
               className="ts-globe-item"
               title={item.tip}
-              onFocus={() => { pausedRef.current = true; }}
+              onFocus={(e) => {
+                // Only pause for keyboard focus, not mobile touch taps
+                if (e.target.matches && e.target.matches(':focus-visible')) {
+                  pausedRef.current = true;
+                }
+              }}
               onBlur={() => { pausedRef.current = false; }}
               onClick={() => onSelectTech && onSelectTech(item.name)}
             >
