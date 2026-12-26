@@ -74,6 +74,28 @@
   max-width: 680px;
 }
 
+@keyframes tsCardSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tsBadgeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .ts-card {
   padding: 1.15rem;
   border-radius: var(--radius-md);
@@ -82,7 +104,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
   transition: border-color 0.16s ease;
+}
+
+.ts-wrap.is-revealed .ts-card {
+  animation: tsCardSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--card-delay, 0ms);
 }
 
 .ts-card:hover {
@@ -126,21 +155,70 @@
 .ts-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.36rem;
-  padding: 0.32rem 0.62rem;
+  gap: 0.42rem;
+  padding: 0.34rem 0.66rem;
   border-radius: 6px;
-  font-size: 0.77rem;
+  font-size: 0.78rem;
   font-weight: 500;
   background: var(--bg-primary);
   border: 1px solid var(--border);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease;
+  opacity: 0;
+  transform: translate3d(-18px, 0, 0);
+  will-change: transform, opacity;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.ts-wrap.is-revealed .ts-badge {
+  animation: tsBadgeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--badge-delay, 0ms);
+}
+
+.ts-badge-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-primary);
+  transition: transform 0.18s ease;
 }
 
 .ts-badge:hover {
   border-color: var(--border-hover);
+  background: var(--bg-elevated);
   color: var(--text-primary);
+}
+
+.ts-badge:hover .ts-badge-logo {
+  transform: scale(1.12);
+}
+
+.ts-badge:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.ts-wrap.is-reduced .ts-card,
+.ts-wrap.is-reduced .ts-badge {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-card,
+  .ts-badge {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .ts-badge-logo {
+    transition: none;
+  }
 }
 
 @media (max-width: 1100px) {

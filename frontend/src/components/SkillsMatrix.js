@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { TechIcon, getTechMeta } from '../utils/techIcons';
+import { useInView } from '../utils/useInView';
+import { useReducedMotion } from '../utils/useReducedMotion';
 import './SkillsMatrix.css';
 
 const CATEGORY_META = [
@@ -48,6 +50,8 @@ const TECH_TOOLTIPS = {
   docker: 'Containerization for consistent deployments.',
   linux: 'Server environment, CLI tooling, and hosting.',
   vscode: 'Primary code editor and debugging workspace.',
+  postman: 'API testing, collections, and automated request checks.',
+  vite: 'Fast frontend build tool and local dev server.',
   figma: 'Interface prototyping and wireframe collaboration.',
 };
 
@@ -70,6 +74,9 @@ function classifySkill(rawCategory = '', name = '') {
 
 const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   const [selectedCat, setSelectedCat] = useState('All');
+  const [sectionRef, inView] = useInView({ threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+  const prefersReduced = useReducedMotion();
+  const shouldAnimate = inView || prefersReduced;
 
   // Strictly populated from real /api/skills + parsed /api/projects tech stacks (no invented skills)
   const buckets = useMemo(() => {
@@ -117,7 +124,12 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   if (buckets.length === 0) return null;
 
   return (
-    <section id="skills" className="ts-wrap" aria-label="Technology Stack">
+    <section
+      id="skills"
+      ref={sectionRef}
+      className={`ts-wrap ${shouldAnimate ? 'is-revealed' : ''} ${prefersReduced ? 'is-reduced' : ''}`}
+      aria-label="Technology Stack"
+    >
       <div className="ts-head">
         <div>
           <span className="ts-eyebrow">TECH STACK</span>
@@ -149,9 +161,13 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         </div>
       </div>
 
-      <div className={`ts-grid ${visibleBuckets.length === 1 ? 'is-single' : ''}`}>
-        {visibleBuckets.map((cat) => (
-          <article key={cat.id} className={`ts-card tone-${cat.tone}`}>
+      <div key={selectedCat} className={`ts-grid ${visibleBuckets.length === 1 ? 'is-single' : ''}`}>
+        {visibleBuckets.map((cat, catIdx) => (
+          <article
+            key={cat.id}
+            className={`ts-card tone-${cat.tone}`}
+            style={{ '--card-delay': `${Math.min(catIdx * 65, 240)}ms` }}
+          >
             <div className="ts-card-head">
               <span className="ts-cat-icon" aria-hidden="true">
                 <svg
@@ -170,15 +186,18 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
             </div>
 
             <div className="ts-badges">
-              {cat.items.map((item) => (
+              {cat.items.map((item, badgeIdx) => (
                 <button
                   key={item.id}
                   type="button"
                   className="ts-badge"
                   title={item.tip}
+                  style={{ '--badge-delay': `${Math.min(catIdx * 55 + badgeIdx * 42, 560)}ms` }}
                   onClick={() => onSelectTech && onSelectTech(item.name)}
                 >
-                  <TechIcon name={item.name} size={15} />
+                  <span className="ts-badge-logo" aria-hidden="true">
+                    <TechIcon name={item.name} size={16} />
+                  </span>
                   <span>{item.name}</span>
                 </button>
               ))}
