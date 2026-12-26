@@ -69,7 +69,7 @@ const Navbar = ({ theme, toggleTheme, cursorEnabled, toggleCursor, onReplayIntro
         <Link to="/" className="logo" onClick={() => setIsMobileMenuOpen(false)}>
           <FSLogo size={34} />
           <span className="logo-text">
-            Firomsa<span className="logo-accent">.dev</span>
+            Firomsa<span className="logo-accent"> Abdi</span>
           </span>
         </Link>
 

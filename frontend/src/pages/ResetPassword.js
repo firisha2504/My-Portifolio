@@ -54,7 +54,7 @@ const ResetPassword = () => {
       <main className="adm-auth-card">
         <div className="adm-auth-brand">
           <FSLogo size={36} />
-          <span>Firomsa<span className="adm-cyan">.dev</span></span>
+          <span>Firomsa<span className="adm-cyan"> Abdi</span></span>
         </div>
 
         <div className="adm-auth-icon-badge" aria-hidden="true">

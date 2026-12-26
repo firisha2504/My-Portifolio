@@ -85,7 +85,7 @@ const Login = () => {
           <div className="adm-brand-top">
             <FSLogo size={42} />
             <div>
-              <span className="adm-brand-name">Firomsa<span className="adm-cyan">.dev</span></span>
+              <span className="adm-brand-name">Firomsa<span className="adm-cyan"> Abdi</span></span>
               <span className="adm-brand-sub">Portfolio Administration</span>
             </div>
           </div>
@@ -118,7 +118,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="adm-login-card" noValidate>
             <div className="adm-login-mobile-brand">
               <FSLogo size={38} />
-              <span>Firomsa<span className="adm-cyan">.dev</span></span>
+              <span>Firomsa<span className="adm-cyan"> Abdi</span></span>
             </div>
 
             <div className="adm-login-header">

@@ -85,7 +85,7 @@ const Dashboard = ({ theme, toggleTheme }) => {
         <div className="adm-sidebar-brand">
           <FSLogo size={32} />
           <div>
-            <strong>Firomsa<span style={{ color: 'var(--cyan)' }}>.dev</span></strong>
+            <strong>Firomsa<span style={{ color: 'var(--cyan)' }}> Abdi</span></strong>
             <small>Admin Console</small>
           </div>
         </div>
