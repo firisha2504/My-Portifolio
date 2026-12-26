@@ -215,7 +215,7 @@ const RepoCard = ({ repo, featured = false, index = 0 }) => {
   );
 };
 
-const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = false }) => {
+const GitHubShowcase = ({ id = 'github', limit = null, compact = false, showViewAllPageLink = false }) => {
   const [repos, setRepos] = useState([]);
   const [profile, setProfile] = useState(null);
   const [languages, setLanguages] = useState([]);
@@ -315,21 +315,36 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
   const profileUrl = profile?.html_url || `https://github.com/${username}`;
 
   return (
-    <section id={id} className="gh-section" aria-labelledby="gh-heading">
+    <section id={id} className={`gh-section ${compact ? 'gh-section-compact' : ''}`} aria-labelledby="gh-heading">
       <div className="gh-container">
-        <div className="gh-header">
-          <span className="section-badge gh-badge">
-            <GitHubMark size={12} />
-            <span>Open Source &amp; GitHub</span>
-          </span>
-          <h2 id="gh-heading">GitHub Repositories</h2>
-          <p>
-            Live public repositories synced from GitHub — complementing my curated case studies above with active code, experiments, and tools.
-          </p>
+        <div className="gh-header-row">
+          <div className="gh-header">
+            <span className="section-badge gh-badge">
+              <GitHubMark size={12} />
+              <span>GitHub</span>
+            </span>
+            <h2 id="gh-heading">Code &amp; Activity</h2>
+            <p>
+              {compact
+                ? 'Live contribution activity and recently updated public repositories.'
+                : 'Live public repositories synced from GitHub — complementing my curated case studies with active code, experiments, and tools.'}
+            </p>
+          </div>
+          {compact && (
+            <a
+              href={profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gh-header-link"
+              onClick={() => trackEvent('github_click', username, 'GitHub Profile')}
+            >
+              <span>@{username} ↗</span>
+            </a>
+          )}
         </div>
 
-        {/* Profile Stats Strip (real GitHub API values only) */}
-        {profile && (
+        {/* Profile Stats Strip (full view only to avoid repeating stats on Home) */}
+        {!compact && profile && (
           <div className="gh-profile-strip">
             <div className="gh-profile-identity">
               {profile.avatar_url && (
@@ -383,8 +398,8 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
           </div>
         )}
 
-        {/* Toolbar: Search, Language Filter & Sort */}
-        {!loading && !error && repos.length > 0 && (
+        {/* Toolbar: Search, Language Filter & Sort (full view only) */}
+        {!compact && !loading && !error && repos.length > 0 && (
           <div className="gh-toolbar">
             <div className="gh-search-wrap">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -416,7 +431,7 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
           </div>
         )}
 
-        {!loading && !error && languages.length > 0 && (
+        {!compact && !loading && !error && languages.length > 0 && (
           <div className="gh-lang-filters" role="group" aria-label="Filter repositories by language">
             <button
               type="button"
@@ -451,7 +466,7 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
         {/* Loading Skeletons */}
         {loading && (
           <div className="gh-grid" aria-label="Loading GitHub repositories">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
+            {(compact ? [0, 1, 2] : [0, 1, 2, 3, 4, 5]).map((i) => (
               <div key={i} className="gh-skeleton-card" aria-hidden="true">
                 <div className="gh-skel-line gh-skel-title" />
                 <div className="gh-skel-line" />
@@ -530,7 +545,7 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
         )}
 
         {/* Bottom Actions */}
-        {!loading && !error && (
+        {!loading && !error && !compact && (
           <div className="gh-footer-cta">
             <a
               href={`${profileUrl}?tab=repositories`}
@@ -545,6 +560,24 @@ const GitHubShowcase = ({ id = 'github', limit = null, showViewAllPageLink = fal
             {showViewAllPageLink && (
               <Link to="/projects#github" className="gh-btn gh-btn-outline gh-btn-lg">
                 Browse Full Code Gallery
+              </Link>
+            )}
+          </div>
+        )}
+        {!loading && !error && compact && (
+          <div className="gh-compact-footer">
+            <a
+              href={`${profileUrl}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gh-compact-link"
+              onClick={() => trackEvent('github_click', username, 'View All Repositories')}
+            >
+              View all repositories on GitHub ↗
+            </a>
+            {showViewAllPageLink && (
+              <Link to="/projects#github" className="gh-compact-link">
+                Browse code gallery →
               </Link>
             )}
           </div>

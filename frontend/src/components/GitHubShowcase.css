@@ -22,10 +22,67 @@
 }
 
 /* Header */
+.gh-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
 .gh-header {
   text-align: left;
   max-width: 680px;
-  margin: 0 0 1.75rem;
+  margin: 0;
+}
+
+.gh-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.42rem 0.8rem;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  white-space: nowrap;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.gh-header-link:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.gh-section-compact {
+  padding: 4rem 0;
+}
+
+.gh-compact-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.gh-compact-link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.gh-compact-link:hover {
+  color: var(--cyan);
 }
 
 .gh-badge {
