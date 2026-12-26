@@ -509,7 +509,7 @@
   }
 }
 
-/* Mobile (<= 767px) */
+/* Mobile (<= 767px): compact, space-efficient single-column cards */
 @media (max-width: 767px) {
   .pg-container {
     padding: 0 16px;
@@ -521,40 +521,128 @@
     grid-template-columns: 1fr;
   }
 
+  .pg-grid {
+    gap: 0.78rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .pg-list {
+    gap: 0.68rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .pg-card-media,
   .pg-featured-media,
   .pg-list-media {
+    aspect-ratio: 16 / 8.5;
+    max-height: 175px;
     min-height: 0;
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
 
+  .pg-card-body {
+    padding: 0.72rem 0.85rem 0.68rem;
+  }
+
   .pg-featured-body,
   .pg-list-body {
-    padding: 1.05rem;
+    padding: 0.78rem 0.88rem 0.72rem;
+    gap: 0.32rem;
+  }
+
+  .pg-card-title {
+    font-size: 0.92rem;
+    margin-bottom: 0.22rem;
+  }
+
+  .pg-featured-title {
+    font-size: 1.08rem;
+    margin-bottom: 0.32rem;
+  }
+
+  .pg-list-head .pg-card-title {
+    font-size: 0.96rem;
+  }
+
+  .pg-card-desc,
+  .pg-list-desc {
+    font-size: 0.79rem;
+    line-height: 1.42;
+    margin-bottom: 0.48rem;
+    min-height: 0;
+    -webkit-line-clamp: 2;
+  }
+
+  .pg-featured-desc {
+    font-size: 0.82rem;
+    line-height: 1.46;
+    margin-bottom: 0.55rem;
+    -webkit-line-clamp: 3;
+  }
+
+  .pg-card-techs,
+  .pg-featured-techs {
+    gap: 0.24rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .pg-tech-badge {
+    padding: 0.12rem 0.4rem;
+    font-size: 0.66rem;
+  }
+
+  .pg-list-footer {
+    gap: 0.5rem;
+    padding-top: 0.48rem;
   }
 
   .pg-list-actions {
     margin-left: 0;
+    gap: 0.32rem;
   }
 
   .pg-card-actions {
     flex-wrap: wrap;
-    gap: 0.45rem;
+    padding-top: 0.46rem;
+    gap: 0.35rem;
+  }
+
+  .pg-featured-actions {
+    padding-top: 0.52rem;
   }
 
   .pg-btn {
-    min-height: 36px;
+    height: 30px;
+    padding: 0 0.58rem;
+    font-size: 0.72rem;
+  }
+
+  .pg-featured-shell {
+    margin-bottom: 0.85rem;
   }
 }
 
-/* Small Mobile (320px - 480px) */
+/* Small Mobile (320px - 480px): ultra-compact, zero overflow */
 @media (max-width: 480px) {
   .pg-container {
     padding: 0 14px;
   }
 
+  .pg-grid {
+    gap: 0.68rem;
+  }
+
+  .pg-card-media,
+  .pg-featured-media,
+  .pg-list-media {
+    max-height: 155px;
+  }
+
   .pg-view-bar {
     align-items: stretch;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
   }
 
   .pg-view-toggle {
@@ -565,6 +653,7 @@
     flex: 1;
     justify-content: center;
     min-height: 36px;
+    font-size: 0.76rem;
   }
 }
 

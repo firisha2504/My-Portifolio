@@ -32,8 +32,8 @@
   --blue-glow: #38bdf8;
 
   /* Layout & Geometry */
-  --container-max: 1180px;
-  --container-pad: 24px;
+  --container-max: 1160px;
+  --container-pad: clamp(16px, 3vw, 28px);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
