@@ -74,9 +74,9 @@ function classifySkill(rawCategory = '', name = '') {
 
 const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   const [selectedCat, setSelectedCat] = useState('All');
-  const [sectionRef, inView] = useInView({ threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+  const [sectionRef, inView] = useInView({ threshold: 0.01, rootMargin: '0px' });
   const prefersReduced = useReducedMotion();
-  const shouldAnimate = inView || prefersReduced;
+  const shouldAnimate = inView && !prefersReduced;
 
   // Strictly populated from real /api/skills + parsed /api/projects tech stacks (no invented skills)
   const buckets = useMemo(() => {

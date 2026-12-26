@@ -104,13 +104,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  opacity: 0;
-  transform: translate3d(-14px, 0, 0);
+  opacity: 1;
+  transform: none;
   transition: border-color 0.16s ease;
 }
 
 .ts-wrap.is-revealed .ts-card {
-  animation: tsCardSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tsCardSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--card-delay, 0ms);
 }
 
@@ -164,15 +164,15 @@
   border: 1px solid var(--border);
   color: var(--text-secondary);
   cursor: pointer;
-  opacity: 0;
-  transform: translate3d(-18px, 0, 0);
-  will-change: transform, opacity;
+  opacity: 1;
+  transform: none;
   transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .ts-wrap.is-revealed .ts-badge {
-  animation: tsBadgeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tsBadgeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--badge-delay, 0ms);
+  will-change: transform, opacity;
 }
 
 .ts-badge-logo {
