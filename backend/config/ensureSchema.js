@@ -177,6 +177,33 @@ async function ensureUpgradeSchema() {
       )
     `);
 
+    // Contact messages table & workflow upgrade columns (reuses existing contacts table)
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS contacts (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(120) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        subject VARCHAR(200),
+        message TEXT NOT NULL,
+        is_read BOOLEAN DEFAULT FALSE,
+        status ENUM('NEW', 'READ', 'REPLIED', 'ARCHIVED') NOT NULL DEFAULT 'NEW',
+        notification_status ENUM('PENDING', 'SENT', 'FAILED', 'SKIPPED') NOT NULL DEFAULT 'PENDING',
+        notification_error TEXT NULL,
+        notification_sent_at TIMESTAMP NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await ensureColumn('contacts', 'status', "ENUM('NEW', 'READ', 'REPLIED', 'ARCHIVED') NOT NULL DEFAULT 'NEW'");
+    await ensureColumn('contacts', 'notification_status', "ENUM('PENDING', 'SENT', 'FAILED', 'SKIPPED') NOT NULL DEFAULT 'PENDING'");
+    await ensureColumn('contacts', 'notification_error', 'TEXT NULL');
+    await ensureColumn('contacts', 'notification_sent_at', 'TIMESTAMP NULL');
+    await ensureColumn('contacts', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+
+    // Sync legacy read rows to READ status safely
+    await db.query(`UPDATE contacts SET status = 'READ' WHERE is_read = TRUE AND status = 'NEW'`);
+
     await db.query(`
       CREATE TABLE IF NOT EXISTS analytics_events (
         id INT PRIMARY KEY AUTO_INCREMENT,

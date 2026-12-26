@@ -15,6 +15,7 @@ import {
 } from '../components/AdminContentManagers';
 import GitHubAdminManager from '../components/GitHubAdminManager';
 import AdminTestimonialsManager from '../components/AdminTestimonialsManager';
+import AdminContactsManager from '../components/AdminContactsManager';
 import './Dashboard.css';
 
 const PAGE_TITLES = {
@@ -53,7 +54,11 @@ const Dashboard = ({ theme, toggleTheme }) => {
     API.get('/contacts')
       .then((res) => {
         const list = res.data?.data || [];
-        setUnreadCount(list.filter((m) => !m.is_read).length);
+        setUnreadCount(
+          res.data?.counts?.unread !== undefined
+            ? res.data.counts.unread
+            : list.filter((m) => (m.status ? m.status === 'NEW' : !m.is_read)).length
+        );
       })
       .catch(() => {});
   }, [location.pathname]);
@@ -211,7 +216,7 @@ const Dashboard = ({ theme, toggleTheme }) => {
             <Route path="/featured" element={<FeaturedProjectsPanel />} />
             <Route path="/github" element={<GitHubAdminManager />} />
             <Route path="/skills" element={<SkillsManager />} />
-            <Route path="/contacts" element={<ContactsManager />} />
+            <Route path="/contacts" element={<AdminContactsManager onUnreadChange={setUnreadCount} />} />
             <Route path="/resume" element={<ResumeManagerPanel />} />
             <Route path="/services" element={<ServicesManager />} />
             <Route path="/timeline" element={<TimelineManager />} />
@@ -260,8 +265,12 @@ const DashboardOverview = () => {
           publishedProjects: projects.filter((p) => p.published !== 0 && p.published !== false).length,
           featuredProjects: projects.filter((p) => Boolean(p.is_featured)).length,
           resumeDownloads,
-          totalMessages: messages.length,
-          unreadMessages: messages.filter((m) => !m.is_read).length,
+          totalMessages: msgRes.status === 'fulfilled' && msgRes.value.data?.counts
+            ? msgRes.value.data.counts.total
+            : messages.length,
+          unreadMessages: msgRes.status === 'fulfilled' && msgRes.value.data?.counts
+            ? msgRes.value.data.counts.unread
+            : messages.filter((m) => (m.status ? m.status === 'NEW' : !m.is_read)).length,
           recentProjects: projects.slice(0, 5),
           recentMessages: messages.slice(0, 5),
         });
@@ -358,7 +367,7 @@ const DashboardOverview = () => {
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                           <strong>{msg.name}</strong>
-                          {!msg.is_read && <span className="adm-badge adm-badge-cyan">New</span>}
+                          {((msg.status ? msg.status === 'NEW' : !msg.is_read)) && <span className="adm-badge adm-badge-cyan">New</span>}
                         </div>
                         <small className="adm-muted">{msg.subject || msg.message?.slice(0, 56)}</small>
                       </div>
@@ -1143,232 +1152,6 @@ const ProjectsManager = () => {
           ))
         )}
       </div>
-      <Modal
-        isOpen={modal.isOpen}
-        onClose={() => setModal({ ...modal, isOpen: false })}
-        type={modal.type}
-        title={modal.title}
-        message={modal.message}
-        onConfirm={modal.onConfirm}
-        confirmText={modal.type === 'confirm' ? 'Delete' : 'OK'}
-      />
-    </div>
-  );
-};
-
-const ContactsManager = () => {
-  const [contacts, setContacts] = useState([]);
-  const [modal, setModal] = useState({ isOpen: false, type: '', title: '', message: '' });
-  const [replyModal, setReplyModal] = useState({ isOpen: false, contact: null, message: '' });
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    fetchContacts();
-  }, []);
-
-  const fetchContacts = async () => {
-    try {
-      const { data } = await API.get('/contacts');
-      setContacts(data.data);
-    } catch (error) {
-      console.error('Error fetching contacts:', error);
-    }
-  };
-
-  const handleReply = (contact) => {
-    setReplyModal({
-      isOpen: true,
-      contact: contact,
-      message: `Hi ${contact.name},\n\nThank you for reaching out!\n\n`
-    });
-  };
-
-  const sendReply = async () => {
-    if (!replyModal.message.trim()) {
-      setModal({
-        isOpen: true,
-        type: 'error',
-        title: 'Empty Message',
-        message: 'Please write a reply message.'
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await API.post(`/contacts/${replyModal.contact.id}/reply`, {
-        message: replyModal.message
-      });
-      
-      setModal({
-        isOpen: true,
-        type: 'success',
-        title: 'Reply Sent!',
-        message: `Your reply has been sent to ${replyModal.contact.email}`
-      });
-      
-      setReplyModal({ isOpen: false, contact: null, message: '' });
-      fetchContacts();
-    } catch (error) {
-      setModal({
-        isOpen: true,
-        type: 'error',
-        title: 'Failed to Send',
-        message: error.response?.data?.message || 'Failed to send reply. Please check your email configuration.'
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = (id) => {
-    setModal({
-      isOpen: true,
-      type: 'confirm',
-      title: 'Delete Message',
-      message: 'Are you sure you want to delete this message? This action cannot be undone.',
-      onConfirm: async () => {
-        try {
-          await API.delete(`/contacts/${id}`);
-          setModal({
-            isOpen: true,
-            type: 'success',
-            title: 'Deleted!',
-            message: 'Message deleted successfully.'
-          });
-          fetchContacts();
-        } catch (error) {
-          setModal({
-            isOpen: true,
-            type: 'error',
-            title: 'Error',
-            message: 'Failed to delete message. Please try again.'
-          });
-        }
-      }
-    });
-  };
-
-  return (
-    <div>
-      <div className="dashboard-header">
-        <h1>Contact Messages</h1>
-        <p>View and respond to messages from your portfolio visitors</p>
-      </div>
-      <div className="contacts-list">
-        {contacts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-            <p>No messages yet.</p>
-          </div>
-        ) : (
-          contacts.map(c => (
-            <div key={c.id} className="contact-item">
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '0.5rem' }}>
-                  <h3>{c.name}</h3>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                    {new Date(c.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-                <p style={{ color: 'var(--accent)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                  {c.email}
-                </p>
-                {c.subject && (
-                  <p style={{ fontWeight: '600', marginBottom: '0.5rem' }}>
-                    Subject: {c.subject}
-                  </p>
-                )}
-                <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
-                  {c.message}
-                </p>
-              </div>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem' }}>
-                <button 
-                  onClick={() => handleReply(c)}
-                  style={{
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--bg-primary)',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '8px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem'
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                  </svg>
-                  Reply
-                </button>
-                <button 
-                  onClick={() => handleDelete(c.id)}
-                  style={{
-                    backgroundColor: 'transparent',
-                    color: '#ff4444',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '8px',
-                    border: '1px solid #ff4444',
-                    cursor: 'pointer',
-                    fontWeight: '600'
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Reply Modal */}
-      {replyModal.isOpen && (
-        <div className="modal-overlay" onClick={() => setReplyModal({ isOpen: false, contact: null, message: '' })}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '600px' }}>
-            <h2>Reply to {replyModal.contact?.name}</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-              To: {replyModal.contact?.email}
-            </p>
-            <textarea
-              value={replyModal.message}
-              onChange={(e) => setReplyModal({ ...replyModal, message: e.target.value })}
-              placeholder="Write your reply..."
-              rows="10"
-              style={{
-                width: '100%',
-                padding: '1rem',
-                borderRadius: '8px',
-                border: '2px solid var(--border)',
-                background: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                fontSize: '1rem',
-                fontFamily: 'inherit',
-                resize: 'vertical'
-              }}
-            />
-            <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-              <button 
-                onClick={sendReply}
-                disabled={loading}
-                className="btn-primary"
-                style={{ flex: 1 }}
-              >
-                {loading ? 'Sending...' : 'Send Reply'}
-              </button>
-              <button 
-                onClick={() => setReplyModal({ isOpen: false, contact: null, message: '' })}
-                className="btn-secondary"
-                style={{ flex: 1 }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <Modal
         isOpen={modal.isOpen}
         onClose={() => setModal({ ...modal, isOpen: false })}

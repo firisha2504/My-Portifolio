@@ -179,6 +179,17 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
 
   const handleContactSubmit = async (e) => {
     e.preventDefault();
+    if (contactLoading) return;
+
+    if (!contactForm.name.trim()) {
+      setContactStatus({ type: 'error', message: 'Please enter your full name.' });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactForm.email.trim())) {
+      setContactStatus({ type: 'error', message: 'Please enter a valid email address.' });
+      return;
+    }
 
     if (contactForm.message.trim().length < 10) {
       setContactStatus({ type: 'error', message: 'Message must be at least 10 characters long.' });
@@ -188,8 +199,11 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
     setContactLoading(true);
     setContactStatus(null);
     try {
-      await API.post('/contacts', contactForm);
-      setContactStatus({ type: 'success', message: 'Thank you! I will get back to you soon.' });
+      const { data } = await API.post('/contacts', contactForm);
+      setContactStatus({
+        type: 'success',
+        message: data?.message || 'Thank you! I will get back to you soon.',
+      });
       setContactForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (error) {
       const errorMessage =
@@ -581,6 +595,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                     type="text"
                     name="name"
                     placeholder="Your name"
+                    maxLength={120}
                     value={contactForm.name}
                     onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
                     required
@@ -592,6 +607,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                     type="email"
                     name="email"
                     placeholder="you@example.com"
+                    maxLength={255}
                     value={contactForm.email}
                     onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
                     required
@@ -605,6 +621,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                   type="text"
                   name="subject"
                   placeholder="Project inquiry or role"
+                  maxLength={200}
                   value={contactForm.subject}
                   onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
                 />
@@ -616,6 +633,7 @@ const Home = ({ onDetectPython, siteSettings = {} }) => {
                   name="message"
                   placeholder="Tell me a bit about what you're building (min. 10 characters)"
                   rows="4"
+                  maxLength={5000}
                   value={contactForm.message}
                   onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
                   required

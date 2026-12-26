@@ -131,3 +131,13 @@ CREATE TABLE IF NOT EXISTS project_reactions (
   INDEX idx_project_reaction (project_id, reaction_type),
   CONSTRAINT fk_pr_project FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
+
+-- 9. Contact Messages Upgrade (reuses existing contacts table)
+ALTER TABLE contacts
+  ADD COLUMN IF NOT EXISTS status ENUM('NEW', 'READ', 'REPLIED', 'ARCHIVED') NOT NULL DEFAULT 'NEW',
+  ADD COLUMN IF NOT EXISTS notification_status ENUM('PENDING', 'SENT', 'FAILED', 'SKIPPED') NOT NULL DEFAULT 'PENDING',
+  ADD COLUMN IF NOT EXISTS notification_error TEXT NULL,
+  ADD COLUMN IF NOT EXISTS notification_sent_at TIMESTAMP NULL,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+UPDATE contacts SET status = 'READ' WHERE is_read = TRUE AND status = 'NEW';

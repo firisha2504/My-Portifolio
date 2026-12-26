@@ -33,17 +33,41 @@ exports.validateProject = [
 ];
 
 exports.validateContact = [
-  body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
-  body('subject').optional().trim(),
-  body('message').trim().notEmpty().isLength({ min: 10 }).withMessage('Message must be at least 10 characters'),
+  body('name')
+    .trim()
+    .notEmpty()
+    .withMessage('Full name is required')
+    .isLength({ max: 120 })
+    .withMessage('Name must be 120 characters or fewer'),
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('A valid email address is required')
+    .isLength({ max: 255 })
+    .withMessage('Email address is too long')
+    .normalizeEmail(),
+  body('subject')
+    .optional()
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage('Subject must be 200 characters or fewer'),
+  body('message')
+    .trim()
+    .notEmpty()
+    .withMessage('Message is required')
+    .isLength({ min: 10, max: 5000 })
+    .withMessage('Message must be between 10 and 5000 characters'),
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ success: false, errors: errors.array() });
+      return res.status(400).json({
+        success: false,
+        message: errors.array()[0].msg,
+        errors: errors.array(),
+      });
     }
     next();
-  }
+  },
 ];
 
 exports.validateProfile = [

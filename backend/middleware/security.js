@@ -25,8 +25,10 @@ exports.authLimiter = rateLimit({
 // Rate limiting for contact form
 exports.contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 3, // 3 submissions per hour
-  message: 'Too many contact submissions, please try again later',
+  max: 5, // 5 submissions per hour per IP
+  message: { success: false, message: 'Too many contact submissions. Please wait a bit before trying again.' },
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 
 // General API rate limiter

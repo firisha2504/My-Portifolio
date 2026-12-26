@@ -64,8 +64,13 @@ const Contact = ({ siteSettings = {} }) => {
     e.preventDefault();
     setInlineError('');
 
-    if (!formData.name.trim() || !formData.email.trim()) {
-      setInlineError('Please enter your full name and email address.');
+    if (!formData.name.trim()) {
+      setInlineError('Please enter your full name.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setInlineError('Please enter a valid email address.');
       return;
     }
 
@@ -74,6 +79,7 @@ const Contact = ({ siteSettings = {} }) => {
       return;
     }
 
+    if (loading) return;
     setLoading(true);
     try {
       await API.post('/contacts', formData);
@@ -271,6 +277,7 @@ const Contact = ({ siteSettings = {} }) => {
                     placeholder="Your full name"
                     value={formData.name}
                     onChange={handleChange}
+                    maxLength={120}
                     autoComplete="name"
                     required
                   />
@@ -284,6 +291,7 @@ const Contact = ({ siteSettings = {} }) => {
                     placeholder="you@example.com"
                     value={formData.email}
                     onChange={handleChange}
+                    maxLength={255}
                     autoComplete="email"
                     required
                   />
@@ -299,6 +307,7 @@ const Contact = ({ siteSettings = {} }) => {
                   placeholder="Web application, REST API, collaboration..."
                   value={formData.subject}
                   onChange={handleChange}
+                  maxLength={200}
                 />
               </div>
 
@@ -315,6 +324,7 @@ const Contact = ({ siteSettings = {} }) => {
                   value={formData.message}
                   onChange={handleChange}
                   minLength={10}
+                  maxLength={5000}
                   required
                 />
               </div>
