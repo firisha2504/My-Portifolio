@@ -3,36 +3,7 @@ import { TechIcon, getTechMeta } from '../utils/techIcons';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import './SkillsMatrix.css';
 
-const CATEGORY_META = [
-  {
-    id: 'Frontend',
-    title: 'Frontend',
-    tone: 'cyan',
-    duration: '19s',
-    icon: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-  },
-  {
-    id: 'Backend',
-    title: 'Backend',
-    tone: 'blue',
-    duration: '23s',
-    icon: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="18" r="1"/>',
-  },
-  {
-    id: 'Database',
-    title: 'Database',
-    tone: 'teal',
-    duration: '21s',
-    icon: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
-  },
-  {
-    id: 'Tools & DevOps',
-    title: 'Tools & DevOps',
-    tone: 'gold',
-    duration: '25s',
-    icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-  },
-];
+const CATEGORY_ORDER = ['Frontend', 'Backend', 'Database', 'Tools & DevOps'];
 
 const TECH_TOOLTIPS = {
   react: 'Component-driven UI library for modern web apps.',
@@ -79,7 +50,7 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
   const [selectedCat, setSelectedCat] = useState('All');
   const prefersReduced = useReducedMotion();
 
-  // Strictly populated from real /api/skills + parsed /api/projects tech stacks (no invented skills)
+  // Strictly populated from real /api/skills + parsed /api/projects tech stacks
   const buckets = useMemo(() => {
     const map = {
       Frontend: new Map(),
@@ -97,6 +68,7 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         map[bucket].set(meta.id, {
           id: meta.id,
           name: clean,
+          category: bucket,
           tip: TECH_TOOLTIPS[meta.id] || `${clean} — used in Firomsa's portfolio`,
         });
       }
@@ -111,33 +83,58 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         .forEach((t) => add(t));
     });
 
-    return CATEGORY_META.map((cat) => ({
-      ...cat,
-      items: Array.from(map[cat.id].values()),
+    return CATEGORY_ORDER.map((id) => ({
+      id,
+      title: id,
+      items: Array.from(map[id].values()),
     })).filter((cat) => cat.items.length > 0);
   }, [skills, projects]);
 
-  const visibleBuckets = useMemo(() => {
-    if (selectedCat === 'All') return buckets;
-    return buckets.filter((b) => b.id === selectedCat);
+  const activeItems = useMemo(() => {
+    if (selectedCat === 'All') {
+      const seen = new Set();
+      const combined = [];
+      buckets.forEach((b) => {
+        b.items.forEach((item) => {
+          if (!seen.has(item.id)) {
+            seen.add(item.id);
+            combined.push(item);
+          }
+        });
+      });
+      return combined;
+    }
+    return buckets.find((b) => b.id === selectedCat)?.items || [];
   }, [buckets, selectedCat]);
 
-  if (buckets.length === 0) return null;
+  if (buckets.length === 0 || activeItems.length === 0) return null;
 
-  const renderBadge = (item, key, isClone = false) => (
+  // Repeat short lists enough times so the full-width strip never shows an empty gap
+  const repeats = Math.max(1, Math.ceil(10 / activeItems.length));
+  const primaryTrack = [];
+  for (let r = 0; r < repeats; r++) {
+    activeItems.forEach((item) =>
+      primaryTrack.push({ item, key: `${selectedCat}-${r}-${item.id}`, isClone: r > 0 })
+    );
+  }
+
+  // Keep linear speed calm and consistent regardless of how many items are active
+  const durationSec = Math.max(22, Math.round(primaryTrack.length * 2.4));
+
+  const renderItem = (item, key, isClone = false) => (
     <button
       key={key}
       type="button"
-      className={`ts-badge ${isClone ? 'ts-badge-clone' : ''}`}
+      className={`ts-logo-item ${isClone ? 'ts-badge-clone' : ''}`}
       title={item.tip}
       tabIndex={isClone ? -1 : 0}
       aria-hidden={isClone || undefined}
       onClick={() => onSelectTech && onSelectTech(item.name)}
     >
-      <span className="ts-badge-logo" aria-hidden="true">
-        <TechIcon name={item.name} size={16} />
+      <span className="ts-logo-icon" aria-hidden="true">
+        <TechIcon name={item.name} size={22} />
       </span>
-      <span>{item.name}</span>
+      <span className="ts-logo-label">{item.name}</span>
     </button>
   );
 
@@ -178,61 +175,27 @@ const SkillsMatrix = ({ skills = [], projects = [], onSelectTech }) => {
         </div>
       </div>
 
-      <div key={selectedCat} className={`ts-grid ${visibleBuckets.length === 1 ? 'is-single' : ''}`}>
-        {visibleBuckets.map((cat) => {
-          // Ensure short categories still fill the card width seamlessly for the loop
-          const baseRepeats = selectedCat === 'All'
-            ? Math.max(1, Math.ceil(4 / cat.items.length))
-            : Math.max(1, Math.ceil(6 / cat.items.length));
-
-          const primaryTrack = [];
-          for (let r = 0; r < baseRepeats; r++) {
-            cat.items.forEach((item) => primaryTrack.push({ item, key: `${cat.id}-p-${r}-${item.id}`, isClone: r > 0 }));
-          }
-
-          return (
-            <article
-              key={cat.id}
-              className={`ts-card tone-${cat.tone}`}
-              style={{ '--ts-duration': cat.duration }}
-            >
-              <div className="ts-card-head">
-                <span className="ts-cat-icon" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    dangerouslySetInnerHTML={{ __html: cat.icon }}
-                  />
-                </span>
-                <h4>{cat.title}</h4>
-              </div>
-
-              {prefersReduced ? (
-                <div className="ts-badges">
-                  {cat.items.map((item) => renderBadge(item, `${cat.id}-static-${item.id}`, false))}
-                </div>
-              ) : (
-                <div className="ts-marquee" aria-label={`${cat.title} technologies`}>
-                  <div className="ts-marquee-inner">
-                    <div className="ts-marquee-track">
-                      {primaryTrack.map(({ item, key, isClone }) => renderBadge(item, key, isClone))}
-                    </div>
-                    <div className="ts-marquee-track ts-marquee-clone" aria-hidden="true">
-                      {primaryTrack.map(({ item, key }) => renderBadge(item, `dup-${key}`, true))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+      {prefersReduced ? (
+        <div className="ts-static-row">
+          {activeItems.map((item) => renderItem(item, `${selectedCat}-static-${item.id}`, false))}
+        </div>
+      ) : (
+        <div
+          key={selectedCat}
+          className="ts-marquee"
+          style={{ '--ts-duration': `${durationSec}s` }}
+          aria-label={`${selectedCat} technologies`}
+        >
+          <div className="ts-marquee-inner">
+            <div className="ts-marquee-track">
+              {primaryTrack.map(({ item, key, isClone }) => renderItem(item, key, isClone))}
+            </div>
+            <div className="ts-marquee-track ts-marquee-clone" aria-hidden="true">
+              {primaryTrack.map(({ item, key }) => renderItem(item, `dup-${key}`, true))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

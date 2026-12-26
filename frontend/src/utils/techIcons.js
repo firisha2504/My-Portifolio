@@ -295,11 +295,25 @@ export function getTechMeta(rawName = '') {
     };
   }
 
+  // Pass 1: exact alias match (prevents "tailwind css" matching "css")
   for (const [id, meta] of Object.entries(TECH_META)) {
-    if (meta.aliases.some((alias) => key === alias || key.includes(alias))) {
+    if (meta.aliases.some((alias) => key === alias)) {
       return { id, ...meta };
     }
   }
+
+  // Pass 2: longest substring alias match (most specific logo wins)
+  let best = null;
+  let bestLen = 0;
+  for (const [id, meta] of Object.entries(TECH_META)) {
+    for (const alias of meta.aliases) {
+      if (key.includes(alias) && alias.length > bestLen) {
+        best = { id, ...meta };
+        bestLen = alias.length;
+      }
+    }
+  }
+  if (best) return best;
 
   const label = rawName.trim();
   const short = label.length <= 3 ? label.toUpperCase() : label.slice(0, 2).toUpperCase();
